@@ -1,5 +1,9 @@
 # Change history
 
+## Version 3.4.3
+
+ADELA is free for research, teaching and other noncommercial use under the PolyForm Noncommercial License 1.0.0; commercial use needs written permission. The installer copies the license to the program folder as `LICENSE.txt`, and the repository has a citation file for GitHub's **Cite this repository** button. Nothing else changed.
+
 ## Version 3.4.2
 
 ADELA has its own repository, MAHanafy/ADELA, with the full change history. Each tagged version is published on the repository's Releases page with its installer and checksum.

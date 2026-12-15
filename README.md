@@ -2,7 +2,7 @@
 
 Adult-Directed and child-directed Emotion Labeling Assistant. Formerly named ANVUREL; saved settings and work carry over.
 
-Version 3.4.2
+Version 3.4.3
 
 ADELA is a Windows desktop application that helps a research team label adult speech in LENA recordings. It prepares short excerpts, imports adult segments from the ITS file, suggests who was speaking to whom, plays each piece of speech, and records the team's labels and approvals. All audio processing stays on the computer.
 
@@ -44,7 +44,7 @@ The same guide is installed with ADELA and opens in your web browser without an 
 
 ## Install
 
-Get `ADELA-Setup-3.4.2.exe` from the [Releases page](https://github.com/MAHanafy/ADELA/releases) if you have access to this repository, or from the person who maintains ADELA for your team through the storage location your institution approves, and run it. Python is included. The installer is unsigned, so Windows may show **Windows protected your PC**; if your institution allows it, choose **More info** and then **Run anyway**, or ask IT to approve it first. Praat is optional and installed separately; ADELA uses it only for editing boundaries.
+Get `ADELA-Setup-3.4.3.exe` from the [Releases page](https://github.com/MAHanafy/ADELA/releases) if you have access to this repository, or from the person who maintains ADELA for your team through the storage location your institution approves, and run it. Python is included. The installer is unsigned, so Windows may show **Windows protected your PC**; if your institution allows it, choose **More info** and then **Run anyway**, or ask IT to approve it first. Praat is optional and installed separately; ADELA uses it only for editing boundaries.
 
 ADELA keeps its settings and logs under `%LOCALAPPDATA%\ANVUREL`. The installer contains no recordings, transcripts or results. See [Getting started](docs/guide/getting-started.md) for details.
 
@@ -63,8 +63,8 @@ GitHub Actions builds the installer on every push to `main` and on every pull re
 To publish a version, update the version number (`automation.VERSION`, `AppVersion` in `installer/ADELA.iss`, this README and `CHANGELOG.md`), push to `main`, then push a tag named after it:
 
 ```powershell
-git tag v3.4.2
-git push origin v3.4.2
+git tag v3.4.3
+git push origin v3.4.3
 ```
 
 The tag build publishes the installer and its checksum on the [Releases page](https://github.com/MAHanafy/ADELA/releases). It stops if the tag does not match `AppVersion`. Compare the checksum with PowerShell's `Get-FileHash -Algorithm SHA256` result before sharing the installer. Only people with access to this repository can open the Releases page, so share the installer with anyone else through the team's approved storage.
