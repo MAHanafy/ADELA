@@ -7,7 +7,7 @@ authors:
     given-names: Mohamed
 version: 3.4.2
 date-released: 2026-12-15
-license: MIT
+license: PolyForm-Noncommercial-1.0.0
 repository-code: "https://github.com/MAHanafy/ADELA"
 abstract: >-
   A Windows desktop application that helps a research team label adult speech

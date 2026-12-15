@@ -50,7 +50,9 @@ ADELA keeps its settings and logs under `%LOCALAPPDATA%\ANVUREL`. The installer 
 
 ## License and citation
 
-ADELA is released under the [MIT License](LICENSE). If you use it in research, please cite it using [CITATION.cff](CITATION.cff); GitHub's **Cite this repository** button gives the same reference in APA and BibTeX.
+ADELA is free for research, teaching and other noncommercial use under the [PolyForm Noncommercial License 1.0.0](LICENSE.md). Universities, hospitals, public research organizations and government bodies may use it, change it and share it for their work. Commercial use, including selling ADELA or building it into a paid product or service, needs written permission: contact [Mohamed Hanafy](https://github.com/MAHanafy).
+
+If you use it in research, please cite it using [CITATION.cff](CITATION.cff); GitHub's **Cite this repository** button gives the same reference in APA and BibTeX.
 
 ## For maintainers
 
