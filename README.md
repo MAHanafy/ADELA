@@ -48,6 +48,10 @@ Get `ADELA-Setup-3.4.2.exe` from the [Releases page](https://github.com/MAHanafy
 
 ADELA keeps its settings and logs under `%LOCALAPPDATA%\ANVUREL`. The installer contains no recordings, transcripts or results. See [Getting started](docs/guide/getting-started.md) for details.
 
+## License and citation
+
+ADELA is released under the [MIT License](LICENSE). If you use it in research, please cite it using [CITATION.cff](CITATION.cff); GitHub's **Cite this repository** button gives the same reference in APA and BibTeX.
+
 ## For maintainers
 
 ### Release files

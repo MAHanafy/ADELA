@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you use ADELA in your research, please cite it as below."
+title: "ADELA: Adult-Directed and child-directed Emotion Labeling Assistant"
+type: software
+authors:
+  - family-names: Hanafy
+    given-names: Mohamed
+version: 3.4.2
+date-released: 2026-12-15
+license: MIT
+repository-code: "https://github.com/MAHanafy/ADELA"
+abstract: >-
+  A Windows desktop application that helps a research team label adult speech
+  in LENA recordings: it prepares excerpts, imports adult segments from ITS
+  files, suggests child-directed or adult-directed register, and records labels,
+  approvals and agreement between coders. All audio processing stays on the
+  computer.
+keywords:
+  - LENA
+  - child-directed speech
+  - annotation
+  - speech labeling
