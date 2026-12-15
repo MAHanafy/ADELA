@@ -8,6 +8,8 @@ from openpyxl import Workbook
 import automation
 import block_stats as bs
 
+GOLD_STANDARD = frozenset('GN01 GN02 GN03 GN04 GN05 GN06 GH01 GH02 GH03 GH04 GH05 GH06 GH07 GH08'.split())
+
 
 def adult(speaker, a, b, code='NT', words=3):
     attr = 'maleAdultWordCnt' if speaker in ('MAN', 'MAF') else 'femaleAdultWordCnt'
@@ -213,7 +215,7 @@ class RunTests(Fixture):
         self.write('data/HA/QQ01/2011_01/QQ01_a.its', MIXED)
         self.write('data/HA/QQ01/2011_02/QQ01_bad.its', '<ITS><ProcessingUnit>')
         self.write('data/CI/CC01/2011_01/CC01_a.its', MIXED)
-        gs = sorted(bs.GS_FAMILIES)
+        gs = sorted(GOLD_STANDARD)
         self.participants = self.sheet(
             [('NH' if f in ('GN01', 'GN02', 'GN03', 'GN04', 'GN05', 'GN06') else 'HA', f) for f in gs]
             + [('HA', 'QQ01')]
@@ -221,7 +223,7 @@ class RunTests(Fixture):
 
     def test_end_to_end(self):
         out = self.root / 'out'
-        summary = bs.run(self.data, self.participants, out)
+        summary = bs.run(self.data, self.participants, out, gold_standard=GOLD_STANDARD)
         self.assertEqual((summary['recordings'], summary['families'], summary['blocks']), (3, 2, 12))
         self.assertEqual(len(summary['errors']), 1)
         self.assertIn('QQ01_bad', summary['errors'][0])
@@ -253,16 +255,21 @@ class RunTests(Fixture):
 
     def test_refuses_unsafe_output(self):
         with self.assertRaisesRegex(ValueError, 'outside'):
-            bs.run(self.data, self.participants, self.data / 'stats')
+            bs.run(self.data, self.participants, self.data / 'stats', gold_standard=GOLD_STANDARD)
         (self.root / 'used').mkdir()
         (self.root / 'used' / 'keep.txt').write_text('x')
         with self.assertRaisesRegex(ValueError, 'not empty'):
-            bs.run(self.data, self.participants, self.root / 'used')
+            bs.run(self.data, self.participants, self.root / 'used', gold_standard=GOLD_STANDARD)
 
     def test_missing_gold_standard_family(self):
         sheet = self.sheet([('NH', 'GN01')])
         with self.assertRaisesRegex(ValueError, 'Gold-standard'):
-            bs.run(self.data, sheet, self.root / 'out')
+            bs.run(self.data, sheet, self.root / 'out', gold_standard=GOLD_STANDARD)
+
+    def test_gold_standard_list_is_required(self):
+        with self.assertRaisesRegex(ValueError, 'gold-standard'):
+            bs.run(self.data, self.participants, self.root / 'out')
+        self.assertEqual(bs.parse_families(' GN01, GH01 GN01 '), frozenset({'GN01', 'GH01'}))
 
 
 if __name__ == '__main__':
@@ -282,7 +289,7 @@ class PlotTests(RunTests):
 
         bs.plots = keep
         try:
-            bs.run(self.data, self.participants, self.root / 'out')
+            bs.run(self.data, self.participants, self.root / 'out', gold_standard=GOLD_STANDARD)
         finally:
             bs.plots = original
         two = Image.open(self.root / 'out' / 'adults_per_block.png').size[1]

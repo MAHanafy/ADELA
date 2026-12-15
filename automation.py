@@ -13,7 +13,7 @@ import numpy as np
 import parselmouth
 from parselmouth.praat import call
 
-VERSION = '3.4.1'
+VERSION = '3.4.2'
 ADULTS = ('FAN', 'MAN')
 TALKERS = ('CHN', 'FAN', 'MAN')
 

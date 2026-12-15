@@ -2,7 +2,7 @@
 
 Adult-Directed and child-directed Emotion Labeling Assistant. Formerly named ANVUREL; saved settings and work carry over.
 
-Version 3.4.1
+Version 3.4.2
 
 ADELA is a Windows desktop application that helps a research team label adult speech in LENA recordings. It prepares short excerpts, imports adult segments from the ITS file, suggests who was speaking to whom, plays each piece of speech, and records the team's labels and approvals. All audio processing stays on the computer.
 
@@ -44,7 +44,7 @@ The same guide is installed with ADELA and opens in your web browser without an 
 
 ## Install
 
-Get `ADELA-Setup-3.4.1.exe` from the person who maintains ADELA for your team, through the storage location your institution approves, and run it. Python is included. The installer is unsigned, so Windows may show **Windows protected your PC**; if your institution allows it, choose **More info** and then **Run anyway**, or ask IT to approve it first. Praat is optional and installed separately; ADELA uses it only for editing boundaries.
+Get `ADELA-Setup-3.4.2.exe` from the [Releases page](https://github.com/MAHanafy/ADELA/releases) if you have access to this repository, or from the person who maintains ADELA for your team through the storage location your institution approves, and run it. Python is included. The installer is unsigned, so Windows may show **Windows protected your PC**; if your institution allows it, choose **More info** and then **Run anyway**, or ask IT to approve it first. Praat is optional and installed separately; ADELA uses it only for editing boundaries.
 
 ADELA keeps its settings and logs under `%LOCALAPPDATA%\ANVUREL`. The installer contains no recordings, transcripts or results. See [Getting started](docs/guide/getting-started.md) for details.
 
@@ -52,17 +52,26 @@ ADELA keeps its settings and logs under `%LOCALAPPDATA%\ANVUREL`. The installer 
 
 ### Release files
 
-GitHub Actions builds the installer on every push to the `anvurel` branch: it checks the code with ruff, runs the automated checks, builds the application with PyInstaller and packages it with Inno Setup. Download the `ADELA-Windows-Installer` artifact, which holds the installer and a `.sha256` checksum file. Compare the checksum with PowerShell's `Get-FileHash -Algorithm SHA256` result before sharing the installer with the team. Actions artifacts are temporary and need GitHub access, so share the installer through the team's approved storage.
+GitHub Actions builds the installer on every push to `main` and on every pull request: it checks the code with ruff, runs the automated checks, builds the application with PyInstaller and packages it with Inno Setup. The `ADELA-Windows-Installer` artifact holds the installer and a `.sha256` checksum file.
+
+To publish a version, update the version number (`automation.VERSION`, `AppVersion` in `installer/ADELA.iss`, this README and `CHANGELOG.md`), push to `main`, then push a tag named after it:
+
+```powershell
+git tag v3.4.2
+git push origin v3.4.2
+```
+
+The tag build publishes the installer and its checksum on the [Releases page](https://github.com/MAHanafy/ADELA/releases). It stops if the tag does not match `AppVersion`. Compare the checksum with PowerShell's `Get-FileHash -Algorithm SHA256` result before sharing the installer. Only people with access to this repository can open the Releases page, so share the installer with anyone else through the team's approved storage.
 
 ### Run from source
 
-Download the [source branch](https://github.com/MAHanafy/LENA-Analysis/archive/refs/heads/anvurel.zip), install Python 3.12 with Tcl/Tk, pip and the Python launcher, then run `setup.cmd` followed by `start.cmd` in the `anvurel` folder. Setup needs internet access and installs the exact package versions in `constraints.txt`, the versions the installer is built and tested with. Each computer needs its own environment; run `setup.cmd` there rather than copying a `.venv` folder. Run `setup_transcription.cmd` once to add the optional local speech recognition.
+Clone this repository or download the [source](https://github.com/MAHanafy/ADELA/archive/refs/heads/main.zip), install Python 3.12 with Tcl/Tk, pip and the Python launcher, then run `setup.cmd` followed by `start.cmd` in the repository folder. Setup needs internet access and installs the exact package versions in `constraints.txt`, the versions the installer is built and tested with. Each computer needs its own environment; run `setup.cmd` there rather than copying a `.venv` folder. Run `setup_transcription.cmd` once to add the optional local speech recognition.
 
-When run from source, ADELA saves runs under `outputs/anvurel` in the repository folder unless another output folder is chosen.
+When run from source, ADELA saves runs under `outputs\anvurel` next to the repository folder (in its parent folder) unless another output folder is chosen. A Stage 1 project created from source looks for the participant sheet at `Meetings\Participants.xlsx` in the same parent folder.
 
 ### Command line
 
-Run these from the `anvurel` folder. The paths are examples.
+Run these from the repository folder. The paths are examples.
 
 ```powershell
 .venv\Scripts\python.exe app.py --prepare "examples\NH\recording.wav" --its "examples\NH\recording.its" --length 300
@@ -94,10 +103,10 @@ The guide is written in Markdown in `docs/guide`. When the guide is opened, ADEL
 A block is an ITS conversation. A target is a FAN or MAN segment (a near-field adult) of at least 600 ms. Predicted CDS and ADS counts use the same rules as the review suggestions, once for all conversation types and once for AICM conversations only. LENA does not create adult segments shorter than 600 ms, so in practice every FAN and MAN segment is a target.
 
 ```powershell
-.venv\Scripts\python.exe block_stats.py --data "D:\path\to\recordings" --participants "..\Meetings\Participants.xlsx" --out "..\outputs\block_stats"
+.venv\Scripts\python.exe block_stats.py --data "D:\path\to\recordings" --participants "..\Meetings\Participants.xlsx" --gold-standard "GS01,GS02" --out "..\outputs\block_stats"
 ```
 
-The data folder holds the `NH` and `HA` folders. Only families listed as NH or HA in the participant sheet are read; other folders are listed in `run_log.txt`. The 14 gold-standard families are fixed in the script and marked `GS`; all others are marked `training`. The output folder must be new or empty and outside the data folder. It receives:
+The data folder holds the `NH` and `HA` folders. Only families listed as NH or HA in the participant sheet are read; other folders are listed in `run_log.txt`. The gold-standard families are given with `--gold-standard` and marked `GS`; all others are marked `training`. Family IDs are study data, so they are never stored in this repository. The output folder must be new or empty and outside the data folder. It receives:
 
 - `blocks.csv`: one row per block with its type, times, FAN and MAN counts and speech time, speech density, and predicted CDS, ADS and unknown counts among targets.
 - `recordings.csv` and `families.csv`: the same counts totalled per recording and per family.

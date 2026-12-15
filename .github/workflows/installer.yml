@@ -4,10 +4,13 @@ on:
   workflow_dispatch:
   push:
     branches:
-      - "anvurel"
-    paths:
-      - "anvurel/**"
-      - ".github/workflows/anvurel-installer.yml"
+      - "main"
+    tags:
+      - "v*"
+  pull_request:
+
+permissions:
+  contents: read
 
 jobs:
   build-windows-installer:
@@ -18,23 +21,18 @@ jobs:
         with:
           python-version: "3.12"
       - name: Install application and packaging dependencies
-        working-directory: anvurel
         run: python -m pip install -r requirements.txt -r requirements-transcription.txt pyinstaller ruff -c constraints.txt
       - name: Check code style
-        working-directory: anvurel
         run: |
           python -m ruff check .
           python -m ruff format --check .
       - name: Run application checks
-        working-directory: anvurel
         run: python -m unittest discover -s . -p "test_*.py" -v
       - name: Build standalone application
-        working-directory: anvurel
         run: python -m PyInstaller --clean --noconfirm anvurel.spec
       - name: Install Inno Setup
         run: choco install innosetup --yes --no-progress
       - name: Compile installer
-        working-directory: anvurel
         run: |
           New-Item -ItemType Directory -Force installer/output | Out-Null
           & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" installer/ADELA.iss
@@ -43,16 +41,39 @@ jobs:
       - name: Create SHA-256 checksum
         shell: pwsh
         run: |
-          $version = (Select-String -LiteralPath anvurel/installer/ADELA.iss -Pattern '#define AppVersion "(.+)"').Matches[0].Groups[1].Value
+          $version = (Select-String -LiteralPath installer/ADELA.iss -Pattern '#define AppVersion "(.+)"').Matches[0].Groups[1].Value
           if (-not $version) { throw 'AppVersion not found in ADELA.iss' }
+          if ($env:GITHUB_REF_TYPE -eq 'tag' -and $env:GITHUB_REF_NAME -ne "v$version") {
+            throw "Tag $env:GITHUB_REF_NAME does not match AppVersion $version"
+          }
           $name = "ADELA-Setup-$version.exe"
-          $installer = "anvurel/installer/output/$name"
+          $installer = "installer/output/$name"
           $checksum = (Get-FileHash -LiteralPath $installer -Algorithm SHA256).Hash.ToLowerInvariant()
           "$checksum  $name" | Set-Content -LiteralPath "$installer.sha256" -Encoding ascii
       - uses: actions/upload-artifact@v4
         with:
           name: ADELA-Windows-Installer
           path: |
-            anvurel/installer/output/ADELA-Setup-*.exe
-            anvurel/installer/output/ADELA-Setup-*.exe.sha256
+            installer/output/ADELA-Setup-*.exe
+            installer/output/ADELA-Setup-*.exe.sha256
           if-no-files-found: error
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build-windows-installer
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: ADELA-Windows-Installer
+          path: dist
+      - name: Publish the release with the installer
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" dist/* \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "ADELA ${GITHUB_REF_NAME#v}" \
+            --notes "Windows installer and its SHA-256 checksum. See CHANGELOG.md for what changed."

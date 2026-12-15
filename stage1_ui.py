@@ -6,6 +6,7 @@ import tkinter as tk
 from pathlib import Path
 from tkinter import filedialog, ttk
 
+import block_stats
 import blocks
 import stage1_settings
 import theme
@@ -28,7 +29,7 @@ class Stage1UIMixin:
         self.stage1_rows = []
         self.stage1_block = None
         self.stage1_items = []
-        names = ['stage1_project', 'stage1_data', 'stage1_participants', 'stage1_family'] + [
+        names = ['stage1_project', 'stage1_data', 'stage1_participants', 'stage1_gs', 'stage1_family'] + [
             k for k, _ in THRESHOLD_KEYS
         ]
         self.stage1_vars = {name: tk.StringVar(value='') for name in names}
@@ -57,6 +58,11 @@ class Stage1UIMixin:
             ttk.Button(top, text='Browse', command=lambda key=key, kind=kind: self.stage1_browse(key, kind)).grid(
                 row=row, column=2, sticky='w', padx=(8, 0)
             )
+        ttk.Label(top, text='Gold-standard families').grid(row=3, column=0, sticky='w', padx=(0, 8), pady=3)
+        ttk.Entry(top, textvariable=v['stage1_gs']).grid(row=3, column=1, sticky='ew', pady=3)
+        ttk.Label(top, text='IDs separated by commas', style='Muted.TLabel').grid(
+            row=3, column=2, sticky='w', padx=(8, 0)
+        )
         top.columnconfigure(1, weight=1)
         rule = ttk.Frame(page)
         rule.pack(fill='x', pady=4)
@@ -168,7 +174,7 @@ class Stage1UIMixin:
         stage1_settings.save(project, value)
         self.stage1_show(project, value)
         self.stage1_summary.set(
-            'Project created. Check the data folder, participant sheet and thresholds, then choose Save settings and scan blocks.'
+            'Project created. Check the data folder, participant sheet, gold-standard families and thresholds, then choose Save settings and scan blocks.'
         )
 
     def stage1_open(self):
@@ -196,6 +202,7 @@ class Stage1UIMixin:
         v['stage1_project'].set(str(project))
         v['stage1_data'].set(value['data_root'])
         v['stage1_participants'].set(value['participants'])
+        v['stage1_gs'].set(', '.join(value['gs_families']))
         for key, _ in THRESHOLD_KEYS:
             v[key].set(str(value[key]))
         self.stage1_render()
@@ -206,6 +213,7 @@ class Stage1UIMixin:
         value = dict(self.stage1_settings)
         value['data_root'] = self.stage1_vars['stage1_data'].get().strip()
         value['participants'] = self.stage1_vars['stage1_participants'].get().strip()
+        value['gs_families'] = sorted(block_stats.parse_families(self.stage1_vars['stage1_gs'].get()))
         for key, label in THRESHOLD_KEYS:
             text = self.stage1_vars[key].get().strip()
             if not text.isdigit():

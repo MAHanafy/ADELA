@@ -9,12 +9,15 @@ Predicted CDS/ADS labels come from automation.interaction_suggestions, run on ea
 
 Usage:
     python block_stats.py --data "D:\\path\\to\\recordings"
-        --participants ..\\Meetings\\Participants.xlsx --out ..\\outputs\\block_stats_20261214
+        --participants ..\\Meetings\\Participants.xlsx --gold-standard GS01,GS02 --out ..\\outputs\\block_stats
+
+Family IDs are study data, so the gold-standard list is given on the command line and never stored here.
 """
 
 import argparse
 import csv
 import os
+import re
 import statistics
 import sys
 import xml.etree.ElementTree as ET
@@ -28,7 +31,6 @@ import numpy as np
 import automation
 
 GROUPS = ('NH', 'HA')
-GS_FAMILIES = frozenset('GN01 GN02 GN03 GN04 GN05 GN06 GH01 GH02 GH03 GH04 GH05 GH06 GH07 GH08'.split())
 TARGET_SECONDS = 0.6
 EPS = 1e-6
 THRESHOLDS = (5, 10, 15, 20)
@@ -197,8 +199,8 @@ def discover(data, families):
     return files, notes
 
 
-def split_of(family):
-    return 'GS' if family in GS_FAMILIES else 'training'
+def split_of(family, gold_standard):
+    return 'GS' if family in gold_standard else 'training'
 
 
 def _scan(item):
@@ -232,15 +234,16 @@ class Tables:
     """Accumulates per-file results. Block rows go straight to blocks.csv; only a compact numeric copy
     of each block is kept in memory for the threshold table and plots."""
 
-    def __init__(self, data, blocks_csv):
+    def __init__(self, data, blocks_csv, gold_standard=()):
         self.data, self.recordings, self.families = Path(data), [], {}
+        self.gold_standard = frozenset(gold_standard)
         self.hist = {(g, s): np.zeros(len(HIST_BINS), int) for g in GROUPS for s in ('FAN', 'MAN')}
         self.parts, self.n_blocks = [], 0
         self.writer = csv.DictWriter(blocks_csv, fieldnames=BLOCK_FIELDS, extrasaction='ignore')
         self.writer.writeheader()
 
     def add(self, group, family, path, duration, rows, fan_h, man_h):
-        meta = dict(group=group, family=family, split=split_of(family))
+        meta = dict(group=group, family=family, split=split_of(family, self.gold_standard))
         for r in rows:
             r.update(meta)
         self.writer.writerows(rows)
@@ -501,7 +504,15 @@ def plots(out, blocks, recordings, hist, threshold_rows):
     save(fig, 'cds_share_by_threshold.png')
 
 
-def run(data, participants, out, jobs=1, progress=None):
+def parse_families(text):
+    """Split a comma or space separated list of family IDs."""
+    return frozenset(f for f in re.split(r'[\s,]+', text or '') if f)
+
+
+def run(data, participants, out, jobs=1, progress=None, gold_standard=()):
+    gold_standard = frozenset(gold_standard)
+    if not gold_standard:
+        raise ValueError('List the gold-standard families (--gold-standard).')
     data, out = Path(data).resolve(), Path(out).resolve()
     if out == data or data in out.parents:
         raise ValueError('The output folder must be outside the data folder.')
@@ -509,13 +520,13 @@ def run(data, participants, out, jobs=1, progress=None):
         raise ValueError(f'Output folder is not empty: {out}')
     out.mkdir(parents=True, exist_ok=True)
     families = read_participants(participants)
-    missing_gs = sorted(GS_FAMILIES - set(families))
+    missing_gs = sorted(gold_standard - set(families))
     if missing_gs:
         raise ValueError('Gold-standard families missing from the participant sheet: ' + ', '.join(missing_gs))
     files, notes = discover(data, families)
     started, errors = datetime.now(), []
     with open(out / 'blocks.csv', 'w', newline='', encoding='utf-8') as f:
-        tables = Tables(data, f)
+        tables = Tables(data, f, gold_standard)
         for (group, family, path), result, error in scan_all(files, jobs, progress):
             if error:
                 errors.append(f'{path}: {error}')
@@ -548,7 +559,7 @@ def run(data, participants, out, jobs=1, progress=None):
         f"Recordings read: {len(recordings)} ({', '.join(f'{g} {by_group[g]}' for g in GROUPS)})",
         f'Blocks: {tables.n_blocks}',
         f'Target minimum duration: {TARGET_SECONDS} s',
-        'Gold-standard families: ' + ', '.join(sorted(GS_FAMILIES)),
+        'Gold-standard families: ' + ', '.join(sorted(gold_standard)),
         '',
         'Notes:',
     ] + (notes or ['none'])
@@ -563,6 +574,7 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.split('\n\n')[0])
     parser.add_argument('--data', required=True, help='Folder that holds the NH and HA folders (read only).')
     parser.add_argument('--participants', required=True, help='Participants.xlsx listing the in-scope families.')
+    parser.add_argument('--gold-standard', required=True, help='Gold-standard family IDs, separated by commas.')
     parser.add_argument('--out', required=True, help='New or empty output folder.')
     parser.add_argument(
         '--jobs',
@@ -575,7 +587,7 @@ def main(argv=None):
     def progress(i, n, path):
         print(f'\r{i}/{n} {Path(path).name[:60]:<60}', end='', file=sys.stderr, flush=True)
 
-    summary = run(args.data, args.participants, args.out, args.jobs, progress)
+    summary = run(args.data, args.participants, args.out, args.jobs, progress, parse_families(args.gold_standard))
     print(
         f"\nRead {summary['recordings']} recordings from {summary['families']} families: "
         f"{summary['blocks']} blocks. Unreadable files: {len(summary['errors'])}. Output: {args.out}"

@@ -103,6 +103,7 @@ class Project(unittest.TestCase):
         value.update(
             data_root=str(self.data),
             participants=str(self.sheet),
+            gs_families=['GN01', 'GH01'],
             block_min_targets=3,
             block_min_targets_fallback=2,
             fallback_if_eligible_below=2,
@@ -270,6 +271,7 @@ class TabTests(Project):
         v = a.stage1_vars
         v['stage1_data'].set(str(self.data))
         v['stage1_participants'].set(str(self.sheet))
+        v['stage1_gs'].set('GN01, GH01')
         for key, value in (
             ('block_min_targets', '3'),
             ('block_min_targets_fallback', '2'),

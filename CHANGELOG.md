@@ -1,5 +1,11 @@
 # Change history
 
+## Version 3.4.2
+
+ADELA has its own repository, MAHanafy/ADELA, with the full change history. Each tagged version is published on the repository's Releases page with its installer and checksum.
+
+Study details are no longer stored in the code. The gold-standard families are now a project setting: **Supervisor > Stage 1 project** has a **Gold-standard families** box, and `block_stats.py` takes them with `--gold-standard`. A new Stage 1 project starts with no data folder and no gold-standard families; existing projects keep their saved settings. Scanning blocks asks for both if they are missing.
+
 ## Version 3.4.1
 
 The Stage 1 coding tab scrolls, so the coding form and **Submit and next target** can be reached on a small screen, such as a laptop. Use the mouse wheel or the scroll bar; pressing Tab scrolls to the next field. In a taller window the tab fills the window and the block lists grow, as before.

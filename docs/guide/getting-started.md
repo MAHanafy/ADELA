@@ -4,7 +4,7 @@ ADELA helps a research team label adult speech in LENA recordings. It prepares s
 
 ## Install ADELA
 
-1. Get the installer, `ADELA-Setup-<version>.exe`, from the person who maintains ADELA for your team. Use the storage location your institution approves.
+1. Get the installer, `ADELA-Setup-<version>.exe`, from the Releases page of the ADELA repository if you have access to it, or from the person who maintains ADELA for your team. Use the storage location your institution approves.
 2. Run it. Python and other tools are included; you do not need to install anything else.
 3. If Windows says **Windows protected your PC**, choose **More info** and then **Run anyway**, if your institution allows it. Otherwise ask your IT team to approve the installer.
 4. Open **ADELA** from the Start menu.

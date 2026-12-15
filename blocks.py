@@ -153,6 +153,8 @@ def build_index(project, jobs=1, progress=None):
     """Scan the in-scope families and write blocks.csv, families.csv and index.json into the project."""
     project = Path(project).resolve()
     settings = stage1_settings.load(project)
+    if not settings['data_root']:
+        raise ValueError('Choose the data folder in the Stage 1 settings.')
     data = Path(settings['data_root']).resolve()
     if not data.is_dir():
         raise ValueError(f'Data folder not found: {data}')
@@ -162,6 +164,8 @@ def build_index(project, jobs=1, progress=None):
         raise ValueError('Choose the participant sheet (Participants.xlsx) in the Stage 1 settings.')
     families = block_stats.read_participants(settings['participants'])
     gs = set(settings['gs_families'])
+    if not gs:
+        raise ValueError('List the gold-standard families (gs_families) in this project\'s stage1_settings.json.')
     notes = [f'Gold-standard family {f} is not in the participant sheet.' for f in sorted(gs - set(families))]
     files, scan_notes = block_stats.discover(data, families)
     notes += scan_notes

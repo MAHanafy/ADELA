@@ -9,16 +9,14 @@ import hashlib
 import json
 from pathlib import Path
 
-import block_stats
-
 FILE_NAME = 'stage1_settings.json'
 SCHEMA = 1
 
 DEFAULTS = {
     'schema': SCHEMA,
-    'data_root': r'D:\path\to\recordings',
+    'data_root': '',
     'participants': '',
-    'gs_families': sorted(block_stats.GS_FAMILIES),
+    'gs_families': [],
     'target_speakers': ['FAN', 'MAN'],
     'target_min_seconds': 0.6,
     'block_min_targets': 10,

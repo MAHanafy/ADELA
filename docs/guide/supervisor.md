@@ -9,7 +9,7 @@ These tools set up and check Stage 1 coding and compare independent reviews. The
 A Stage 1 project is a folder that holds the settings, the block index, the coders' labels and the reports. Recordings are only read, and the project folder must be outside the data folder.
 
 1. On **Supervisor > Stage 1 project**, choose **New project** and an empty folder.
-2. Choose the data folder (the one that contains the `NH` and `HA` folders) and the participant sheet.
+2. Choose the data folder (the one that contains the `NH` and `HA` folders) and the participant sheet, and type the gold-standard family IDs, separated by commas.
 3. Set the minimum number of targets a block needs, the fallback minimum, and the number of eligible blocks below which a family uses the fallback.
 4. Choose **Save settings and scan blocks**. ADELA writes `stage1_settings.json` and builds the block index.
 
@@ -62,7 +62,7 @@ Select a difference to open it in the first review (**Open first review**) or pl
 
 ## Command line
 
-From the `anvurel` source folder, the same work can run without the window:
+From the ADELA source folder, the same work can run without the window:
 
 ```powershell
 .venv\Scripts\python.exe app.py --prepare "D:\data\NH\recording.wav" --its "D:\data\NH\recording.its" --length 300
