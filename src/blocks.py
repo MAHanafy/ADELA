@@ -6,7 +6,7 @@ at least block_min_targets targets; a family with fewer than fallback_if_eligibl
 uses block_min_targets_fallback instead. Recordings are only read.
 
 Usage:
-    python blocks.py --project D:\\path\\to\\stage1_project [--jobs 4]
+    python src\\blocks.py --project D:\\path\\to\\stage1_project [--jobs 4]
 """
 
 import argparse

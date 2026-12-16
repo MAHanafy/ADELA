@@ -7,8 +7,8 @@ family spread; practice blocks go to every coder. A share of GS and pilot blocks
 supervisor's check. Everything is written to assignment.json and selection_manifest.csv.
 
 Usage:
-    python assignment.py --project FOLDER --create
-    python assignment.py --project FOLDER --reassign C04
+    python src\\assignment.py --project FOLDER --create
+    python src\\assignment.py --project FOLDER --reassign C04
 """
 
 import argparse

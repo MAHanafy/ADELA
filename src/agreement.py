@@ -7,7 +7,7 @@ against the human majority, separately for blind and assisted coding. Kappa is r
 pass or fail rule. Every individual vote is kept in the export.
 
 Usage:
-    python agreement.py --project FOLDER [--out FOLDER]
+    python src\\agreement.py --project FOLDER [--out FOLDER]
 """
 
 import argparse
