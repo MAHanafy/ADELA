@@ -1,0 +1,19 @@
+{
+  "title": "ADELA: Adult-Directed and child-directed Emotion Labeling Assistant",
+  "upload_type": "software",
+  "creators": [
+    {
+      "name": "Hanafy, Mohamed"
+    }
+  ],
+  "description": "A Windows desktop application that helps a research team label adult speech in LENA recordings: it prepares excerpts, imports adult segments from ITS files, suggests child-directed or adult-directed register, and records labels, approvals and agreement between coders. All audio processing stays on the computer. Free for research, teaching and other noncommercial use under the PolyForm Noncommercial License 1.0.0; commercial use needs written permission from the author.",
+  "access_right": "open",
+  "license": "polyform-noncommercial-1.0.0",
+  "keywords": [
+    "LENA",
+    "child-directed speech",
+    "annotation",
+    "speech labeling"
+  ],
+  "language": "eng"
+}
