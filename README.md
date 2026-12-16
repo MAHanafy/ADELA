@@ -60,7 +60,7 @@ If you use it in research, please cite it using [CITATION.cff](CITATION.cff); Gi
 
 GitHub Actions builds the installer on every push to `main` and on every pull request: it checks the code with ruff, runs the automated checks, builds the application with PyInstaller and packages it with Inno Setup. The `ADELA-Windows-Installer` artifact holds the installer and a `.sha256` checksum file.
 
-To publish a version, update the version number (`automation.VERSION`, `AppVersion` in `installer/ADELA.iss`, this README and `CHANGELOG.md`), push to `main`, then push a tag named after it:
+To publish a version, update the version number (`VERSION` in `src/automation.py`, `AppVersion` in `installer/ADELA.iss`, this README and `CHANGELOG.md`), push to `main`, then push a tag named after it:
 
 ```powershell
 git tag v3.4.3
@@ -69,9 +69,23 @@ git push origin v3.4.3
 
 The tag build publishes the installer and its checksum on the [Releases page](https://github.com/MAHanafy/ADELA/releases). It stops if the tag does not match `AppVersion`. Compare the checksum with PowerShell's `Get-FileHash -Algorithm SHA256` result before sharing the installer. Only people with access to this repository can open the Releases page, so share the installer with anyone else through the team's approved storage.
 
+### Repository layout
+
+| Folder or file | What it holds |
+| --- | --- |
+| `src/` | The application. `app.py` starts it; `blocks.py`, `assignment.py`, `agreement.py` and `block_stats.py` also run on their own from the command line. |
+| `tests/` | The automated checks. |
+| `scripts/` | Double-click scripts for Windows: set up, start, add speech recognition, build the installer. |
+| `docs/guide/`, `docs/images/` | The user guide and its pictures, shown by F1 and **Help**. |
+| `assets/` | The application icon. |
+| `installer/` | The PyInstaller spec (`ADELA.spec`) and Inno Setup script (`ADELA.iss`) used to build the Windows installer. |
+| `.github/workflows/` | The GitHub Actions build that checks the code and makes the installer. |
+| `requirements*.txt`, `constraints.txt` | Python packages and the exact versions the installer is built with. |
+| `CHANGELOG.md`, `LICENSE.md`, `CITATION.cff`, `ruff.toml` | Change history, license, citation and code style settings. |
+
 ### Run from source
 
-Clone this repository or download the [source](https://github.com/MAHanafy/ADELA/archive/refs/heads/main.zip), install Python 3.12 with Tcl/Tk, pip and the Python launcher, then run `setup.cmd` followed by `start.cmd` in the repository folder. Setup needs internet access and installs the exact package versions in `constraints.txt`, the versions the installer is built and tested with. Each computer needs its own environment; run `setup.cmd` there rather than copying a `.venv` folder. Run `setup_transcription.cmd` once to add the optional local speech recognition.
+Clone this repository or download the [source](https://github.com/MAHanafy/ADELA/archive/refs/heads/main.zip), install Python 3.12 with Tcl/Tk, pip and the Python launcher, then double-click `scripts\setup.cmd` followed by `scripts\start.cmd` (`scripts\start_pilot.cmd` opens the pilot review). Setup needs internet access and installs the exact package versions in `constraints.txt`, the versions the installer is built and tested with. Each computer needs its own environment; run `scripts\setup.cmd` there rather than copying a `.venv` folder. Run `scripts\setup_transcription.cmd` once to add the optional local speech recognition.
 
 When run from source, ADELA saves runs under `outputs\anvurel` next to the repository folder (in its parent folder) unless another output folder is chosen. A Stage 1 project created from source looks for the participant sheet at `Meetings\Participants.xlsx` in the same parent folder.
 
@@ -80,14 +94,14 @@ When run from source, ADELA saves runs under `outputs\anvurel` next to the repos
 Run these from the repository folder. The paths are examples.
 
 ```powershell
-.venv\Scripts\python.exe app.py --prepare "examples\NH\recording.wav" --its "examples\NH\recording.its" --length 300
-.venv\Scripts\python.exe app.py --batch "examples\NH" --group Auto --mode first --length 300 --output "review_output"
-.venv\Scripts\python.exe app.py --resume "review_output\batch_ID"
-.venv\Scripts\python.exe app.py --load "review_output\batch_ID\runs\run_ID"
-.venv\Scripts\python.exe app.py --export "review_output\batch_ID\runs\run_ID"
-.venv\Scripts\python.exe blocks.py --project "D:\path\to\stage1_project"
-.venv\Scripts\python.exe assignment.py --project "D:\path\to\stage1_project" --reassign C04
-.venv\Scripts\python.exe agreement.py --project "D:\path\to\stage1_project"
+.venv\Scripts\python.exe src\app.py --prepare "examples\NH\recording.wav" --its "examples\NH\recording.its" --length 300
+.venv\Scripts\python.exe src\app.py --batch "examples\NH" --group Auto --mode first --length 300 --output "review_output"
+.venv\Scripts\python.exe src\app.py --resume "review_output\batch_ID"
+.venv\Scripts\python.exe src\app.py --load "review_output\batch_ID\runs\run_ID"
+.venv\Scripts\python.exe src\app.py --export "review_output\batch_ID\runs\run_ID"
+.venv\Scripts\python.exe src\blocks.py --project "D:\path\to\stage1_project"
+.venv\Scripts\python.exe src\assignment.py --project "D:\path\to\stage1_project" --reassign C04
+.venv\Scripts\python.exe src\agreement.py --project "D:\path\to\stage1_project"
 ```
 
 `--no-refine` keeps the imported boundaries and `--no-suggest` leaves out the CDS and ADS suggestions. For the Praat integration, see the Praat manual on [calling Praat from the command line](https://www.fon.hum.uva.nl/praat/manual/Scripting_6_9__Calling_from_the_command_line.html) and [scripting an editor](https://www.fon.hum.uva.nl/praat/manual/Scripting_7_1__Scripting_an_editor_from_a_shell_script.html).
@@ -95,7 +109,7 @@ Run these from the repository folder. The paths are examples.
 ### Automated checks
 
 ```powershell
-.venv\Scripts\python.exe -m unittest discover -s . -p "test_*.py" -v
+.venv\Scripts\python.exe -m unittest discover -s tests -t . -v
 ```
 
 The checks cover draft recovery, approval undo, playback, transcript offsets, reviewer comparison, the whole preparation to export workflow, Stage 1 indexing, assignment, coding and agreement, the user guide's links and search, help for each screen, hover tips and the practice material. They establish software behavior; transcript accuracy, annotation agreement and time savings still need assessment by researchers. Running the checks on a computer where ADELA is used replaces the saved output folder and Praat path with test folders, so confirm both settings in ADELA afterwards.
@@ -104,12 +118,12 @@ The guide is written in Markdown in `docs/guide`. When the guide is opened, ADEL
 
 ### Stage 1 block statistics
 
-`block_stats.py` summarizes the conversational blocks in the LENA recordings so the team can choose the minimum number of adult utterances a block needs before it is sampled for Stage 1 coding. It reads ITS files only; audio is not needed and the recordings are not changed. It is part of the source download, not the installer.
+`src\block_stats.py` summarizes the conversational blocks in the LENA recordings so the team can choose the minimum number of adult utterances a block needs before it is sampled for Stage 1 coding. It reads ITS files only; audio is not needed and the recordings are not changed. It is part of the source download, not the installer.
 
 A block is an ITS conversation. A target is a FAN or MAN segment (a near-field adult) of at least 600 ms. Predicted CDS and ADS counts use the same rules as the review suggestions, once for all conversation types and once for AICM conversations only. LENA does not create adult segments shorter than 600 ms, so in practice every FAN and MAN segment is a target.
 
 ```powershell
-.venv\Scripts\python.exe block_stats.py --data "D:\path\to\recordings" --participants "..\Meetings\Participants.xlsx" --gold-standard "GS01,GS02" --out "..\outputs\block_stats"
+.venv\Scripts\python.exe src\block_stats.py --data "D:\path\to\recordings" --participants "..\Meetings\Participants.xlsx" --gold-standard "GS01,GS02" --out "..\outputs\block_stats"
 ```
 
 The data folder holds the `NH` and `HA` folders. Only families listed as NH or HA in the participant sheet are read; other folders are listed in `run_log.txt`. The gold-standard families are given with `--gold-standard` and marked `GS`; all others are marked `training`. Family IDs are study data, so they are never stored in this repository. The output folder must be new or empty and outside the data folder. It receives:

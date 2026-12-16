@@ -1,10 +1,11 @@
 @echo off
-cd /d "%~dp0"
+rem Work from the repository folder, one level above this scripts folder.
+cd /d "%~dp0.."
 py -3.12 -m venv .venv
 if errorlevel 1 goto fail
 ".venv\Scripts\python.exe" -m pip install -r requirements.txt -c constraints.txt
 if errorlevel 1 goto fail
-echo Setup complete. Double click start.cmd to open the application.
+echo Setup complete. Double click scripts\start.cmd to open the application.
 pause
 exit /b 0
 :fail

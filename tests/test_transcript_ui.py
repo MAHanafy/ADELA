@@ -9,8 +9,9 @@ from unittest.mock import Mock, patch
 
 import core
 import transcripts
-from test_automation import Fixture
 from transcript_ui import TranscriptUIMixin
+
+from .test_automation import Fixture
 
 
 class TranscriptHarness(TranscriptUIMixin):

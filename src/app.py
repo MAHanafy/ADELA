@@ -18,6 +18,7 @@ import batch
 import core
 import errors
 import home_ui
+import paths
 import theme
 import ui_text
 import waveform
@@ -29,7 +30,7 @@ from stage1_coding_ui import Stage1CodingMixin
 from stage1_ui import Stage1UIMixin
 from transcript_ui import TranscriptUIMixin
 
-BASE = Path(__file__).resolve().parent
+BASE = paths.ROOT
 
 
 def data_dir():

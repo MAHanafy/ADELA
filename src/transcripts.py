@@ -336,7 +336,7 @@ def _load_model(model, model_directory, allow_download):
         from faster_whisper.utils import download_model
     except ImportError as error:
         raise RuntimeError(
-            'The optional speech component is not installed. Run setup_transcription.cmd first.'
+            'The optional speech component is not installed. Run scripts\\setup_transcription.cmd first.'
         ) from error
     local = Path(model).expanduser()
     if local.is_dir():

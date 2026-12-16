@@ -8,6 +8,7 @@ from tkinter import filedialog, ttk
 
 import block_stats
 import blocks
+import paths
 import stage1_settings
 import theme
 import waveform
@@ -168,7 +169,7 @@ class Stage1UIMixin:
         if any(project.iterdir()):
             raise ValueError('Choose an empty folder for a new Stage 1 project, or use Open project.')
         value = stage1_settings.defaults(seed=secrets.randbelow(2**31))
-        sheet = Path(__file__).resolve().parent.parent / 'Meetings' / 'Participants.xlsx'
+        sheet = paths.ROOT.parent / 'Meetings' / 'Participants.xlsx'
         if sheet.is_file():
             value['participants'] = str(sheet)
         stage1_settings.save(project, value)

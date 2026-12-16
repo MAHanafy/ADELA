@@ -10,7 +10,8 @@ import parselmouth
 import app
 import core
 import review_tools
-from test_automation import Fixture
+
+from .test_automation import Fixture
 
 
 class GuidedDesktopTests(Fixture):

@@ -7,6 +7,7 @@ from tkinter import filedialog, ttk
 
 import core
 import errors
+import paths
 import theme
 import transcripts
 
@@ -28,9 +29,7 @@ class TranscriptUIMixin:
         }
         self.transcript_download = tk.BooleanVar(master=self.root, value=False)
         self.transcript_model_directory = (
-            Path(model_directory)
-            if model_directory
-            else (Path(__file__).resolve().parent.parent / 'outputs/anvurel/models')
+            Path(model_directory) if model_directory else (paths.ROOT.parent / 'outputs/anvurel/models')
         )
         self._transcript_operation = None
 
@@ -74,7 +73,7 @@ class TranscriptUIMixin:
         ttk.Button(settings, text='Stop transcription', command=self.stop_transcription).pack(side='left', padx=6)
         ttk.Label(
             generation,
-            text='Use auto to detect the language, or enter a language code such as en. Model downloads are off by default.\nThe installer includes the speech component. The source version needs setup_transcription.cmd.',
+            text='Use auto to detect the language, or enter a language code such as en. Model downloads are off by default.\nThe installer includes the speech component. The source version needs scripts\\setup_transcription.cmd.',
             wraplength=theme.px(1100),
         ).pack(anchor='w', pady=(6, 0))
         self.transcript_tree = self.table(

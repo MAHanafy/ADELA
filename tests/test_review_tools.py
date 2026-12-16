@@ -9,7 +9,8 @@ import parselmouth
 
 import core
 import review_tools
-from test_automation import Fixture
+
+from .test_automation import Fixture
 
 
 class ReviewToolsTests(Fixture):

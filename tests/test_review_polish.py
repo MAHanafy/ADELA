@@ -11,7 +11,8 @@ import numpy as np
 
 import app
 import core
-from test_automation import Fixture
+
+from .test_automation import Fixture
 
 TONES = [(0.5, 1.2), (2.0, 2.7), (3.5, 4.2), (5.0, 5.7), (6.5, 7.2)]
 

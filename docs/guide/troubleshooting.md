@@ -70,7 +70,7 @@ Find the message you see, or the problem you have. Messages from ADELA say what 
 
 ## Transcripts
 
-**Generate transcript fails without internet.** The first transcript needs the speech model. Select **Allow model download** once; afterwards the model is stored on this computer. When ADELA runs from the source folder, run `setup_transcription.cmd` once first.
+**Generate transcript fails without internet.** The first transcript needs the speech model. Select **Allow model download** once; afterwards the model is stored on this computer. When ADELA runs from the source folder, run `scripts\setup_transcription.cmd` once first.
 
 **The transcript words are wrong.** Transcripts are drafts. Listen to check the words and timing before you rely on them.
 

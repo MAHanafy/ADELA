@@ -6,7 +6,8 @@ import json
 import core
 import transcript_export
 import transcripts
-from test_automation import Fixture
+
+from .test_automation import Fixture
 
 
 class TranscriptExportTests(Fixture):

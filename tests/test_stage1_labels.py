@@ -9,7 +9,8 @@ from unittest.mock import patch
 import app
 import blocks
 import stage1_labels as labels
-from test_blocks import Project
+
+from .test_blocks import Project
 
 
 def complete(**change):
