@@ -8,7 +8,7 @@ FAF or MAF) of at least 600 ms.
 Predicted CDS/ADS labels come from automation.interaction_suggestions, run on each block's segments.
 
 Usage:
-    python block_stats.py --data "D:\\path\\to\\recordings"
+    python src\\block_stats.py --data "D:\\path\\to\\recordings"
         --participants ..\\Meetings\\Participants.xlsx --gold-standard GS01,GS02 --out ..\\outputs\\block_stats
 
 Family IDs are study data, so the gold-standard list is given on the command line and never stored here.
