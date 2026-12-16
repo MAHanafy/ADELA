@@ -1,8 +1,12 @@
 # ADELA
 
+[![License: PolyForm Noncommercial 1.0.0](https://img.shields.io/badge/license-PolyForm%20Noncommercial%201.0.0-blue)](LICENSE.md)
+[![Latest release](https://img.shields.io/github/v/release/MAHanafy/ADELA)](https://github.com/MAHanafy/ADELA/releases/latest)
+[![Installer build](https://github.com/MAHanafy/ADELA/actions/workflows/installer.yml/badge.svg?branch=main)](https://github.com/MAHanafy/ADELA/actions/workflows/installer.yml)
+
 Adult-Directed and child-directed Emotion Labeling Assistant. Formerly named ANVUREL; saved settings and work carry over.
 
-Version 3.4.3
+Version 3.4.4
 
 ADELA is a Windows desktop application that helps a research team label adult speech in LENA recordings. It prepares short excerpts, imports adult segments from the ITS file, suggests who was speaking to whom, plays each piece of speech, and records the team's labels and approvals. All audio processing stays on the computer.
 
@@ -44,15 +48,33 @@ The same guide is installed with ADELA and opens in your web browser without an 
 
 ## Install
 
-Get `ADELA-Setup-3.4.3.exe` from the [Releases page](https://github.com/MAHanafy/ADELA/releases) if you have access to this repository, or from the person who maintains ADELA for your team through the storage location your institution approves, and run it. Python is included. The installer is unsigned, so Windows may show **Windows protected your PC**; if your institution allows it, choose **More info** and then **Run anyway**, or ask IT to approve it first. Praat is optional and installed separately; ADELA uses it only for editing boundaries.
+Get `ADELA-Setup-3.4.4.exe` from the [Releases page](https://github.com/MAHanafy/ADELA/releases), or from the person who maintains ADELA for your team, and run it. Python is included. The installer is unsigned, so Windows may show **Windows protected your PC**; if your institution allows it, choose **More info** and then **Run anyway**, or ask IT to approve it first. Praat is optional and installed separately; ADELA uses it only for editing boundaries.
 
 ADELA keeps its settings and logs under `%LOCALAPPDATA%\ANVUREL`. The installer contains no recordings, transcripts or results. See [Getting started](docs/guide/getting-started.md) for details.
 
-## License and citation
+## How to cite
+
+If you use ADELA in your research, please cite the version you used:
+
+> Hanafy, M. (2026). *ADELA: Adult-Directed and child-directed Emotion Labeling Assistant* (Version 3.4.4) [Computer software]. https://github.com/MAHanafy/ADELA
+
+```bibtex
+@software{hanafy_adela,
+  author  = {Hanafy, Mohamed},
+  title   = {{ADELA}: Adult-Directed and child-directed Emotion Labeling Assistant},
+  version = {3.4.4},
+  year    = {2026},
+  url     = {https://github.com/MAHanafy/ADELA}
+}
+```
+
+GitHub's **Cite this repository** button, in the right-hand column of the repository page, gives the same reference in APA and BibTeX from [CITATION.cff](CITATION.cff). Each release is also archived on [Zenodo](https://zenodo.org), which gives it a DOI; once the first archived release has its DOI, it is added to the reference above.
+
+A paper describing the method behind ADELA is in preparation. When it is published, please cite it as well; its reference will be added here.
+
+## License
 
 ADELA is free for research, teaching and other noncommercial use under the [PolyForm Noncommercial License 1.0.0](LICENSE.md). Universities, hospitals, public research organizations and government bodies may use it, change it and share it for their work. Commercial use, including selling ADELA or building it into a paid product or service, needs written permission: contact [Mohamed Hanafy](https://github.com/MAHanafy).
-
-If you use it in research, please cite it using [CITATION.cff](CITATION.cff); GitHub's **Cite this repository** button gives the same reference in APA and BibTeX.
 
 ## For maintainers
 
@@ -60,14 +82,14 @@ If you use it in research, please cite it using [CITATION.cff](CITATION.cff); Gi
 
 GitHub Actions builds the installer on every push to `main` and on every pull request: it checks the code with ruff, runs the automated checks, builds the application with PyInstaller and packages it with Inno Setup. The `ADELA-Windows-Installer` artifact holds the installer and a `.sha256` checksum file.
 
-To publish a version, update the version number (`VERSION` in `src/automation.py`, `AppVersion` in `installer/ADELA.iss`, this README and `CHANGELOG.md`), push to `main`, then push a tag named after it:
+To publish a version, update the version number (`VERSION` in `src/automation.py`, `AppVersion` in `installer/ADELA.iss`, `version` and `date-released` in `CITATION.cff`, this README including **How to cite**, and `CHANGELOG.md`), push to `main`, then push a tag named after it:
 
 ```powershell
-git tag v3.4.3
-git push origin v3.4.3
+git tag v3.4.4
+git push origin v3.4.4
 ```
 
-The tag build publishes the installer and its checksum on the [Releases page](https://github.com/MAHanafy/ADELA/releases). It stops if the tag does not match `AppVersion`. Compare the checksum with PowerShell's `Get-FileHash -Algorithm SHA256` result before sharing the installer. Only people with access to this repository can open the Releases page, so share the installer with anyone else through the team's approved storage.
+The tag build publishes the installer and its checksum on the [Releases page](https://github.com/MAHanafy/ADELA/releases). It stops if the tag does not match `AppVersion`. Compare the checksum with PowerShell's `Get-FileHash -Algorithm SHA256` result before sharing the installer. Zenodo archives each published release and gives it its own DOI; the metadata it uses comes from `.zenodo.json`, so keep that file in step with `CITATION.cff`.
 
 ### Repository layout
 
@@ -81,7 +103,7 @@ The tag build publishes the installer and its checksum on the [Releases page](ht
 | `installer/` | The PyInstaller spec (`ADELA.spec`) and Inno Setup script (`ADELA.iss`) used to build the Windows installer. |
 | `.github/workflows/` | The GitHub Actions build that checks the code and makes the installer. |
 | `requirements*.txt`, `constraints.txt` | Python packages and the exact versions the installer is built with. |
-| `CHANGELOG.md`, `LICENSE.md`, `CITATION.cff`, `ruff.toml` | Change history, license, citation and code style settings. |
+| `CHANGELOG.md`, `LICENSE.md`, `CITATION.cff`, `.zenodo.json`, `ruff.toml` | Change history, license, citation, Zenodo archive details and code style settings. |
 
 ### Run from source
 

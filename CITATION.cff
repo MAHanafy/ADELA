@@ -5,10 +5,15 @@ type: software
 authors:
   - family-names: Hanafy
     given-names: Mohamed
-version: 3.4.3
-date-released: 2026-12-15
+    # orcid: "https://orcid.org/0000-0000-0000-0000"
+version: 3.4.4
+date-released: 2026-12-16
 license: PolyForm-Noncommercial-1.0.0
 repository-code: "https://github.com/MAHanafy/ADELA"
+url: "https://github.com/MAHanafy/ADELA"
+# The Zenodo concept DOI (it always points to the latest version) goes here
+# after the first release is archived on Zenodo:
+# doi: 10.5281/zenodo.XXXXXXX
 abstract: >-
   A Windows desktop application that helps a research team label adult speech
   in LENA recordings: it prepares excerpts, imports adult segments from ITS
@@ -20,3 +25,14 @@ keywords:
   - child-directed speech
   - annotation
   - speech labeling
+# When the paper that describes the method is published, add it here so that
+# it is cited alongside the software, for example:
+# references:
+#   - type: article
+#     authors:
+#       - family-names: Hanafy
+#         given-names: Mohamed
+#     title: "TITLE OF THE LENA PAPER"
+#     journal: "JOURNAL"
+#     year: 2027
+#     doi: 10.XXXX/XXXXX

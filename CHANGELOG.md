@@ -1,5 +1,9 @@
 # Change history
 
+## Version 3.4.4
+
+ADELA can be cited. The README has a **How to cite** section with the reference in APA style and BibTeX, and badges for the license, the latest release and the installer build. Each release is archived on Zenodo with a DOI. The application itself is unchanged.
+
 ## Version 3.4.3
 
 ADELA is free for research, teaching and other noncommercial use under the PolyForm Noncommercial License 1.0.0; commercial use needs written permission. The installer copies the license to the program folder as `LICENSE.txt`, and the repository has a citation file for GitHub's **Cite this repository** button. Nothing else changed.
