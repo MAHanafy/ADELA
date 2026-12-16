@@ -4,9 +4,18 @@
   "creators": [
     {
       "name": "Hanafy, Mohamed"
+    },
+    {
+      "name": "Kondaurova, Maria"
+    },
+    {
+      "name": "Popa, Dan"
+    },
+    {
+      "name": "VanDam, Mark"
     }
   ],
-  "description": "A Windows desktop application that helps a research team label adult speech in LENA recordings: it prepares excerpts, imports adult segments from ITS files, suggests child-directed or adult-directed register, and records labels, approvals and agreement between coders. All audio processing stays on the computer. Free for research, teaching and other noncommercial use under the PolyForm Noncommercial License 1.0.0; commercial use needs written permission from the author.",
+  "description": "A Windows desktop application that helps a research team label adult speech in LENA recordings: it prepares excerpts, imports adult segments from ITS files, suggests child-directed or adult-directed register, and records labels, approvals and agreement between coders. All audio processing stays on the computer. Free for research, teaching and other noncommercial use under the PolyForm Noncommercial License 1.0.0; commercial use needs written permission from Mohamed Hanafy.",
   "access_right": "open",
   "license": "polyform-noncommercial-1.0.0",
   "keywords": [

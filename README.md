@@ -56,11 +56,11 @@ ADELA keeps its settings and logs under `%LOCALAPPDATA%\ANVUREL`. The installer 
 
 If you use ADELA in your research, please cite the version you used:
 
-> Hanafy, M. (2026). *ADELA: Adult-Directed and child-directed Emotion Labeling Assistant* (Version 3.4.4) [Computer software]. https://github.com/MAHanafy/ADELA
+> Hanafy, M., Kondaurova, M., Popa, D., & VanDam, M. (2026). *ADELA: Adult-Directed and child-directed Emotion Labeling Assistant* (Version 3.4.4) [Computer software]. https://github.com/MAHanafy/ADELA
 
 ```bibtex
 @software{hanafy_adela,
-  author  = {Hanafy, Mohamed},
+  author  = {Hanafy, Mohamed and Kondaurova, Maria and Popa, Dan and VanDam, Mark},
   title   = {{ADELA}: Adult-Directed and child-directed Emotion Labeling Assistant},
   version = {3.4.4},
   year    = {2026},
