@@ -18,8 +18,9 @@ from markdown.extensions.tables import TableExtension
 from markdown.extensions.toc import TocExtension
 
 import automation
+import paths
 
-BASE = Path(__file__).resolve().parent
+BASE = paths.ROOT
 SOURCE = BASE / 'docs' / 'guide'
 IMAGES = BASE / 'docs' / 'images'
 CHANGELOG = BASE / 'CHANGELOG.md'

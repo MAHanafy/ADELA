@@ -27,9 +27,9 @@ jobs:
           python -m ruff check .
           python -m ruff format --check .
       - name: Run application checks
-        run: python -m unittest discover -s . -p "test_*.py" -v
+        run: python -m unittest discover -s tests -t . -v
       - name: Build standalone application
-        run: python -m PyInstaller --clean --noconfirm anvurel.spec
+        run: python -m PyInstaller --clean --noconfirm installer/ADELA.spec
       - name: Install Inno Setup
         run: choco install innosetup --yes --no-progress
       - name: Compile installer

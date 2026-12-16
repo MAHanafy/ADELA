@@ -6,7 +6,8 @@ from unittest.mock import patch
 
 import app
 import home_ui
-from test_automation import Fixture
+
+from .test_automation import Fixture
 
 
 class HomeTests(Fixture):

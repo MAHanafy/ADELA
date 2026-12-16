@@ -8,7 +8,8 @@ import unittest
 
 import comparison
 import core
-from test_automation import Fixture
+
+from .test_automation import Fixture
 
 
 class ComparisonTests(Fixture):

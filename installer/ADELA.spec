@@ -1,12 +1,13 @@
-# Build with: pyinstaller --clean anvurel.spec
+# Build from the repository folder with: pyinstaller --clean installer/ADELA.spec
 import re
 from pathlib import Path
 from PyInstaller.utils.hooks import collect_all
 from PyInstaller.utils.win32.versioninfo import (FixedFileInfo, StringFileInfo, StringStruct, StringTable,
                                                  VarFileInfo, VarStruct, VSVersionInfo)
 
-ROOT = Path(SPECPATH)
-VERSION = re.search(r"VERSION = '([^']+)'", (ROOT / 'automation.py').read_text(encoding='utf-8')).group(1)
+ROOT = Path(SPECPATH).parent
+SOURCE = ROOT / 'src'
+VERSION = re.search(r"VERSION = '([^']+)'", (SOURCE / 'automation.py').read_text(encoding='utf-8')).group(1)
 NUMBERS = tuple(int(x) for x in VERSION.split('.')) + (0,)
 VERSION_INFO = VSVersionInfo(
     ffi=FixedFileInfo(filevers=NUMBERS, prodvers=NUMBERS),
@@ -33,8 +34,8 @@ for package in ('parselmouth', 'faster_whisper', 'ctranslate2', 'av'):
     hiddenimports += package_hidden
 
 a = Analysis(
-    [str(ROOT / 'app.py')],
-    pathex=[str(ROOT)],
+    [str(SOURCE / 'app.py')],
+    pathex=[str(SOURCE)],
     binaries=binaries,
     datas=datas,
     hiddenimports=hiddenimports,

@@ -7,7 +7,8 @@ from unittest.mock import patch
 import app
 import home_ui
 import theme
-from test_automation import Fixture
+
+from .test_automation import Fixture
 
 
 def contrast(a, b):

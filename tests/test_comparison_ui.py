@@ -9,7 +9,8 @@ from unittest.mock import patch
 
 import core
 from comparison_ui import ComparisonUIMixin
-from test_automation import Fixture
+
+from .test_automation import Fixture
 
 
 class Harness(ComparisonUIMixin):

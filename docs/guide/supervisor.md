@@ -32,7 +32,7 @@ Each gold-standard and pilot block goes to three coders (a setting), balancing t
 If a coder leaves, move their unfinished blocks to coders who are not already on those blocks, from the command line in the source folder:
 
 ```powershell
-.venv\Scripts\python.exe assignment.py --project "D:\path\to\stage1_project" --reassign C04
+.venv\Scripts\python.exe src\assignment.py --project "D:\path\to\stage1_project" --reassign C04
 ```
 
 ## Review queues
@@ -65,12 +65,12 @@ Select a difference to open it in the first review (**Open first review**) or pl
 From the ADELA source folder, the same work can run without the window:
 
 ```powershell
-.venv\Scripts\python.exe app.py --prepare "D:\data\NH\recording.wav" --its "D:\data\NH\recording.its" --length 300
-.venv\Scripts\python.exe app.py --batch "D:\data\NH" --group Auto --mode first --length 300 --output "D:\review_output"
-.venv\Scripts\python.exe app.py --resume "D:\review_output\batch_ID"
-.venv\Scripts\python.exe app.py --export "D:\review_output\batch_ID\runs\run_ID"
-.venv\Scripts\python.exe blocks.py --project "D:\path\to\stage1_project"
-.venv\Scripts\python.exe agreement.py --project "D:\path\to\stage1_project"
+.venv\Scripts\python.exe src\app.py --prepare "D:\data\NH\recording.wav" --its "D:\data\NH\recording.its" --length 300
+.venv\Scripts\python.exe src\app.py --batch "D:\data\NH" --group Auto --mode first --length 300 --output "D:\review_output"
+.venv\Scripts\python.exe src\app.py --resume "D:\review_output\batch_ID"
+.venv\Scripts\python.exe src\app.py --export "D:\review_output\batch_ID\runs\run_ID"
+.venv\Scripts\python.exe src\blocks.py --project "D:\path\to\stage1_project"
+.venv\Scripts\python.exe src\agreement.py --project "D:\path\to\stage1_project"
 ```
 
-`--no-refine` keeps the imported boundaries and `--no-suggest` leaves out the suggestions. `block_stats.py` summarizes the blocks of all recordings to help choose the minimum block size; see the README in the source folder.
+`--no-refine` keeps the imported boundaries and `--no-suggest` leaves out the suggestions. `src\block_stats.py` summarizes the blocks of all recordings to help choose the minimum block size; see the README in the source folder.

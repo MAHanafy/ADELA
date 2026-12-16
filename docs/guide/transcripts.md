@@ -23,7 +23,7 @@ ADELA can transcribe speech with a local speech model. The audio never leaves th
 3. The first time, select **Allow model download** so ADELA can fetch the model. Afterwards it is stored on this computer, and you can leave the box cleared.
 4. Choose **Generate transcript**. It runs in the background; **Stop transcription** stops after the current step and keeps the previous transcript.
 
-When ADELA runs from the source folder rather than the installer, run `setup_transcription.cmd` once first to install the speech component.
+When ADELA runs from the source folder rather than the installer, run `scripts\setup_transcription.cmd` once first to install the speech component.
 
 ## Use the transcript
 

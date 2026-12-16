@@ -7,7 +7,8 @@ from unittest.mock import patch
 import app
 import core
 import transcripts
-from test_automation import Fixture
+
+from .test_automation import Fixture
 
 
 class GuidedLayoutTests(Fixture):

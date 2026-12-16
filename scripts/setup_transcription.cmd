@@ -1,7 +1,8 @@
 @echo off
-cd /d "%~dp0"
+rem Work from the repository folder, one level above this scripts folder.
+cd /d "%~dp0.."
 if not exist ".venv\Scripts\python.exe" (
-  echo Run setup.cmd before installing the optional speech component.
+  echo Run scripts\setup.cmd before installing the optional speech component.
   pause
   exit /b 1
 )

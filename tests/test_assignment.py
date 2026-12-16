@@ -14,8 +14,9 @@ import assignment
 import blocks
 import stage1_labels as labels
 import stage1_settings
-from test_blocks import Project
-from test_stage1_labels import complete
+
+from .test_blocks import Project
+from .test_stage1_labels import complete
 
 
 class KappaTests(unittest.TestCase):
