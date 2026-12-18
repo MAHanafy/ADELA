@@ -1,6 +1,6 @@
 # Change history
 
-## Unreleased
+## Version 3.6.1
 
 - The user guide window looks like the web guide: a coloured bar with the version, a side menu where the open page is highlighted and its sections are listed below it (choose one to jump there), a line above each section, keys drawn as keys, notes with a coloured edge, and **Previous** and **Next** at the end of each page.
 
