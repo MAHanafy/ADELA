@@ -30,7 +30,7 @@ Find the message you see, or the problem you have. Messages from ADELA say what 
 
 **I hear nothing.** Check the Windows volume and the output device, then play the candidate again. <kbd>Esc</kbd> stops playback.
 
-**"Cannot approve yet. Missing: ..."** The message names what is missing. Missing items are also outlined in red. Enter your reviewer ID and choose a speaker and listener, a valence and an arousal. Unknown labels cannot be approved.
+**"Cannot approve yet. Missing: ..."** The message names what is missing. Missing items are also outlined in red. Enter your reviewer ID and choose a speaker and listener, a valence and an arousal. A label that is **Not labelled yet** cannot be approved; choose **UNKNOWN** if you cannot decide, which can be approved and goes to expert review.
 
 **My reviewer ID disappeared.** ADELA clears it whenever you open another run or restart, so the next person on a shared computer cannot approve under your ID by mistake. Enter it again.
 
