@@ -102,7 +102,7 @@ class ComparisonUITests(Fixture):
         self.assertIsNone(a.run)
         self.assertEqual(len(a.comparison_tree.get_children()), 1)
         self.assertEqual(a.comparison_metrics.item('valence', 'values')[1], '0.0%')
-        self.assertIn('known draft labels', a.comparison_notes.get())
+        self.assertIn('includes draft labels', a.comparison_notes.get())
         item = a.open_comparison_interval()
         self.tk.update()
         self.assertEqual(a.errors, [])

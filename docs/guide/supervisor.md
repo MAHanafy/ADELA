@@ -29,15 +29,13 @@ The **Coding** row of **Supervisor > Stage 1 project** holds **Create assignment
 
 Each gold-standard and pilot block goes to three coders (a setting), balancing the work, how often each pair of coders shares a block, and how many blocks of one family each coder sees. Gold-standard blocks are coded blind. Pilot blocks alternate blind and assisted for each coder. A share of the blocks is marked for your check.
 
-If a coder leaves, move their unfinished blocks to coders who are not already on those blocks, from the command line in the source folder:
+The assignment is made only once, so the same targets are never drawn twice. Once it exists, the button reads **Assignment made** and is greyed out, and the project's settings are fixed: changing the thresholds would no longer match the blocks the coders were given.
 
-```powershell
-.venv\Scripts\python.exe src\assignment.py --project "D:\path\to\stage1_project" --reassign C04
-```
+If a coder leaves, ask the person who maintains ADELA to move their unfinished blocks to coders who are not already on those blocks. The app has no button for this yet. (Maintainers, from the source folder: `.venv\Scripts\python.exe src\assignment.py --project "D:\path\to\stage1_project" --reassign C04`.)
 
 ## Review queues
 
-**Review queues** lists the utterances coders marked sensitive or uncertain, with the blocks they hold back, for the supervisor; and the B2 utterances whose boundaries need correction, for the correction reviewer.
+**Review queues** lists the utterances coders marked sensitive or uncertain, with the blocks they hold back, for the supervisor; the B2 utterances whose boundaries need correction, for the correction reviewer; and every label judged UNKNOWN, for the expert, with the share of UNKNOWN labels.
 
 ## Agreement report
 

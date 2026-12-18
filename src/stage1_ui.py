@@ -6,6 +6,7 @@ import tkinter as tk
 from pathlib import Path
 from tkinter import filedialog, ttk
 
+import assignment
 import block_stats
 import blocks
 import paths
@@ -79,7 +80,10 @@ class Stage1UIMixin:
             ('Review queues', self.coding_queues),
             ('Agreement report', self.coding_agreement),
         ):
-            ttk.Button(coding, text=text, command=command).pack(side='left', padx=(0, 6))
+            button = ttk.Button(coding, text=text, command=command)
+            button.pack(side='left', padx=(0, 6))
+            if command == self.coding_create_assignment:
+                self.stage1_assign_button = button
         filters = ttk.Frame(page)
         filters.pack(fill='x', pady=4)
         for key, label in (('stage1_group', 'Group'), ('stage1_split', 'Split')):
@@ -217,14 +221,20 @@ class Stage1UIMixin:
         value['gs_families'] = sorted(block_stats.parse_families(self.stage1_vars['stage1_gs'].get()))
         for key, label in THRESHOLD_KEYS:
             text = self.stage1_vars[key].get().strip()
-            if not text.isdigit():
-                raise ValueError(f'{label} must be a whole number.')
+            if not text.isdigit() or int(text) < 1:
+                raise ValueError(f'{label} must be a whole number of at least 1.')
             value[key] = int(text)
         return stage1_settings.validate(value)
 
     def stage1_scan(self):
         def action():
             value = self.stage1_form_settings()
+            made = assignment.made_with(self.stage1_project)
+            if made and made != stage1_settings.digest(value):
+                raise ValueError(
+                    'This project already has an assignment, so its settings are fixed. Changing them would no longer '
+                    'match the blocks the coders were given. Put the values back, or start a new project with New project.'
+                )
             stage1_settings.save(self.stage1_project, value)
             self.stage1_settings = value
             project, jobs = self.stage1_project, max(1, min(8, (os.cpu_count() or 2) - 1))
@@ -252,12 +262,21 @@ class Stage1UIMixin:
         else:
             self.guard(lambda: self.stage1_load(event[1]))
             meta = self.stage1_meta or {}
-            problems = len(meta.get('errors', []))
+            problems = meta.get('errors', [])
             self.status.set(
                 f"Stage 1 scan finished: {meta.get('eligible_blocks', 0)} eligible blocks"
-                + (f', {problems} files could not be read (see index.json)' if problems else '')
+                + (f', {len(problems)} files could not be read' if problems else '')
                 + '.'
             )
+            if problems:
+                shown = [str(p.get('file', p) if isinstance(p, dict) else p) for p in problems[:15]]
+                more = f'\n...and {len(problems) - 15} more.' if len(problems) > 15 else ''
+                self.show_info(
+                    'Some files could not be read',
+                    f'{len(problems)} ITS files could not be read and were left out of the block list:\n\n'
+                    + '\n'.join(shown)
+                    + more,
+                )
         return True
 
     def stage1_after_index(self):

@@ -201,7 +201,7 @@ def run(path, progress=None, cancelled=None):
                 if job['status'] == 'done' and not (path / job['run'] / 'run.json').exists():
                     job.update(
                         status='needs_check',
-                        error='Completed run missing. Restore it or create a new batch; no reviewed data was overwritten.',
+                        error='Its finished run folder is missing. Put the folder back, or start a new batch. No reviewed data was overwritten.',
                     )
                 if progress:
                     progress(i + 1, len(data['jobs']), job)

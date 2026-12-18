@@ -154,18 +154,18 @@ def build_index(project, jobs=1, progress=None):
     project = Path(project).resolve()
     settings = stage1_settings.load(project)
     if not settings['data_root']:
-        raise ValueError('Choose the data folder in the Stage 1 settings.')
+        raise ValueError('Choose the data folder on Supervisor > Stage 1 project.')
     data = Path(settings['data_root']).resolve()
     if not data.is_dir():
         raise ValueError(f'Data folder not found: {data}')
     if project == data or data in project.parents:
         raise ValueError('Keep the Stage 1 project outside the data folder; recordings are read only.')
     if not settings['participants'] or not Path(settings['participants']).is_file():
-        raise ValueError('Choose the participant sheet (Participants.xlsx) in the Stage 1 settings.')
+        raise ValueError('Choose the participant sheet (Participants.xlsx) on Supervisor > Stage 1 project.')
     families = block_stats.read_participants(settings['participants'])
     gs = set(settings['gs_families'])
     if not gs:
-        raise ValueError('List the gold-standard families (gs_families) in this project\'s stage1_settings.json.')
+        raise ValueError('Enter the gold-standard families, separated by commas, on Supervisor > Stage 1 project.')
     notes = [f'Gold-standard family {f} is not in the participant sheet.' for f in sorted(gs - set(families))]
     files, scan_notes = block_stats.discover(data, families)
     notes += scan_notes

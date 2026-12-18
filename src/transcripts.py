@@ -335,8 +335,9 @@ def _load_model(model, model_directory, allow_download):
         from faster_whisper import WhisperModel
         from faster_whisper.utils import download_model
     except ImportError as error:
-        raise RuntimeError(
-            'The optional speech component is not installed. Run scripts\\setup_transcription.cmd first.'
+        raise ValueError(
+            'Transcription is not available in this copy of ADELA. Install ADELA with its installer, which includes it. '
+            '(Running from the source code needs scripts\\setup_transcription.cmd.)'
         ) from error
     local = Path(model).expanduser()
     if local.is_dir():
@@ -344,14 +345,22 @@ def _load_model(model, model_directory, allow_download):
     else:
         if model not in SUPPORTED_MODELS:
             raise ValueError('Choose tiny, base, small, or an existing local model folder.')
-        location = Path(
-            download_model(
-                model,
-                cache_dir=str(model_directory) if model_directory else None,
-                local_files_only=not allow_download,
-                use_auth_token=False,
+        try:
+            location = Path(
+                download_model(
+                    model,
+                    cache_dir=str(model_directory) if model_directory else None,
+                    local_files_only=not allow_download,
+                    use_auth_token=False,
+                )
             )
-        )
+        except Exception as error:  # noqa: BLE001 - the download library raises many types
+            if allow_download:
+                raise
+            raise ValueError(
+                f'The {model} model is not on this computer yet. Tick Allow model download and try again. '
+                'It is downloaded once and then used offline.'
+            ) from error
     # Without this check, the library can download a missing tokenizer even when
     # a model directory or a cached model has been supplied.
     required = ('model.bin', 'config.json', 'tokenizer.json')

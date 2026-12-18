@@ -41,6 +41,31 @@ REASON = {
 
 BOUNDARY = {'B0': 'B0 fine', 'B1': 'B1 minor issue', 'B2': 'B2 needs correction', 'B3': 'B3 unusable'}
 CONFIDENTIALITY = {'non_sensitive': 'not sensitive', 'sensitive': 'sensitive', 'uncertain': 'uncertain'}
+OTHER_REASON = {
+    'child_voice': 'child voice',
+    'tv_media': 'TV or other media',
+    'overlapping_adults': 'adults talking over each other',
+    'non_speech': 'not speech',
+    'muffled_unclear': 'muffled or hard to hear',
+    'non_english': 'not English',
+}
+SET = {'gs': 'gold standard', 'pilot': 'pilot', 'practice': 'practice', 'open': 'open', 'training': 'training'}
+MODE = {'blind': 'blind', 'assisted': 'assisted'}
+BATCH_STATUS = {
+    'pending': 'waiting',
+    'running': 'preparing',
+    'done': 'done',
+    'failed': 'failed',
+    'blocked': 'cannot start',
+    'needs_check': 'needs checking',
+    'paired': 'paired',
+    'no ITS': 'no ITS file',
+}
+
+
+def word(table, code):
+    """The word for a code in one of the tables above; unknown codes are shown as they are."""
+    return table.get(code, code)
 
 
 def show(field, code):

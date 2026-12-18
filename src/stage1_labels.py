@@ -161,7 +161,8 @@ def read(project, coder):
                 records.append(normalize(json.loads(line)))
             except ValueError:
                 raise ValueError(
-                    f'{path.name} line {number} is damaged. Restore it from backup before coding.'
+                    f'Your saved labels could not be read ({path.name}, line {number}). Stop coding and send this '
+                    'project folder to your supervisor.'
                 ) from None
     return records
 

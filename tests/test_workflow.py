@@ -178,7 +178,7 @@ class WorkflowTests(Fixture):
         self.assertEqual(report['reviewers'], {'left': ['rater_a'], 'right': ['rater_b']})
         self.assertAlmostEqual(report['metrics']['tiers']['speaker_speech']['agreement'], 1.0)
         self.assertLess(report['metrics']['tiers']['valence']['agreement'], 1.0)
-        self.assertIn('known draft labels', a.comparison_notes.get())
+        self.assertIn('includes draft labels', a.comparison_notes.get())
         a.comparison_tree.selection_set(label_item['id'])
         a.open_comparison_interval()
         self.tk.update()
