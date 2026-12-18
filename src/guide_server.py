@@ -13,6 +13,8 @@ from pathlib import Path
 from urllib.parse import quote
 
 ONLINE = 'https://github.com/MAHanafy/ADELA/blob/main/docs/guide/'
+# The same port each time when it is free, so a guide tab left open works again once ADELA is reopened.
+PORT = 51735
 
 _servers = {}
 _lock = threading.Lock()
@@ -34,7 +36,10 @@ def start(folder):
         server = _servers.get(folder)
         if server is None:
             handler = functools.partial(_Quiet, directory=folder)
-            server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), handler)
+            try:
+                server = http.server.ThreadingHTTPServer(('127.0.0.1', PORT), handler)
+            except OSError:  # taken, for example by a second ADELA window
+                server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), handler)
             server.daemon_threads = True
             threading.Thread(target=server.serve_forever, name='guide-server', daemon=True).start()
             _servers[folder] = server

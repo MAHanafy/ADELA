@@ -52,7 +52,7 @@ The tones are not speech, so the labels you choose mean nothing. Practice files 
 
 - Press <kbd>F1</kbd>, or choose **Help for this screen** at the top right, to open this guide at the page for the screen you are on.
 - Rest the pointer on a button to see what it does.
-- **Help > User guide** opens this guide. It works without an internet connection. Press <kbd>/</kbd> to search it.
+- **Help > User guide** opens this guide in its own window, with the contents on the left, **Back**, and **Search the guide** (<kbd>Ctrl</kbd>+<kbd>F</kbd>). It needs no web browser and no internet connection. **Open in web browser** shows the same page in your browser.
 - **Help > Troubleshooting** explains common messages. **Help > Report a problem** helps you tell the maintainer about an unexpected error.
 
 ## Make ADELA comfortable

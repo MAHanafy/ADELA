@@ -26,7 +26,7 @@ datas = [
     (str(ROOT / 'docs' / 'images'), 'docs/images'),
     (str(ROOT / 'CHANGELOG.md'), '.'),
 ]
-binaries, hiddenimports = [], []
+binaries, hiddenimports = [], ['PIL.ImageTk']  # pictures in the user guide window
 for package in ('parselmouth', 'faster_whisper', 'ctranslate2', 'av'):
     package_datas, package_binaries, package_hidden = collect_all(package)
     datas += package_datas

@@ -88,6 +88,8 @@ If ADELA shows "Unexpected problem", the details are saved to the error log. Cho
 
 **Where is my work saved?** See [Privacy and file locations](privacy-and-files.md).
 
-## The user guide does not open, or the browser downloads a file
+## The user guide does not open, or the browser shows "This site can't be reached"
 
-ADELA shows the guide from this computer at an address that starts with `http://127.0.0.1`. Nothing is sent over the internet. If your browser still does not show it, choose **Help > User guide online** to read the same guide on GitHub.
+**Help > User guide** and <kbd>F1</kbd> open the guide in a window of ADELA's own. It needs no web browser and no internet connection.
+
+**Help > User guide in web browser** shows the same pages in your browser, from this computer, at an address that starts with `http://127.0.0.1`. Nothing is sent over the internet. That address works only while ADELA is open, so a guide tab left open after ADELA closes says "This site can't be reached": open ADELA again and reload the tab, or use **Help > User guide**. **Help > User guide online** shows the guide on GitHub.

@@ -142,9 +142,6 @@ class HelpUITests(Fixture):
             self.sound_patch.stop()
             super().tearDown()
 
-    def opened_file(self):
-        return Path(unquote(urlparse(self.opened[-1]).path).lstrip('/'))
-
     def test_every_screen_has_a_help_page_and_section(self):
         for name, (page, section) in help_ui.SCREEN_HELP.items():
             self.assertIsInstance(getattr(self.application, name), ttk.Frame)
@@ -153,40 +150,103 @@ class HelpUITests(Fixture):
                 self.assertIn(section, guide.anchors(guide.source_path(page).read_text(encoding='utf-8')), name)
         self.assertEqual(set(help_ui.SCREEN_HELP), set(home_ui.PAGES), 'every screen has a help entry')
 
-    def test_f1_opens_the_page_for_the_current_screen(self):
+    def test_f1_opens_the_page_for_the_current_screen_in_adelas_own_window(self):
         a = self.application
         a.show_page(a.coding_tab)
-        a.show_screen_help()
-        self.assertEqual(self.opened_file().name, 'stage1-coding.html')
+        viewer = a.show_screen_help()
+        self.assertEqual(viewer.page, 'stage1-coding.md')
+        self.assertEqual(self.opened, [], 'no web browser is needed')
         a.show_page(a.guided_tab)
         self.assertTrue(self.window.bind('<F1>'))
-        a.show_screen_help()
-        self.assertTrue(self.opened[-1].startswith('http://127.0.0.1:'), 'served, not a local file to download')
-        self.assertTrue(self.opened[-1].endswith('/guide/pilot-review.html#listen-label-and-approve'))
+        self.assertIs(a.show_screen_help(), viewer, 'the same window is reused')
+        self.assertEqual(viewer.page, 'pilot-review.md')
+        self.assertIn('listen-label-and-approve', viewer.sections())
+        self.window.update()
+        self.assertGreater(viewer.text.yview()[0], 0, 'scrolled to the section')
         a.help_link.invoke()
-        self.assertTrue(self.opened[-1].endswith('pilot-review.html#listen-label-and-approve'))
+        self.assertEqual(viewer.page, 'pilot-review.md')
         self.assertEqual(self.errors, [])
 
+    def test_guide_window_shows_every_page_with_links_pictures_and_back(self):
+        viewer = self.application.open_guide()
+        for page in guide.PAGES:
+            viewer.show(page)
+            self.window.update()
+            self.assertTrue(viewer.text.get('1.0', 'end').strip(), page)
+            for target in viewer.links.values():
+                if target[0] == 'page':
+                    self.assertIn(target[1], guide.PAGES)
+                    if target[2]:
+                        text = guide.source_path(target[1]).read_text(encoding='utf-8')
+                        self.assertIn(target[2], guide.anchors(text), f'{page} links to a missing section')
+                elif target[0] == 'file':
+                    self.assertTrue(Path(target[1]).exists(), target)
+        viewer.show('getting-started.md')
+        self.assertGreater(len(viewer.images), 0, 'pictures are shown')
+        link = next(name for name, target in viewer.links.items() if target[0] == 'page')
+        viewer.follow(link)
+        self.assertNotEqual(viewer.page, 'getting-started.md')
+        viewer.back()
+        self.assertEqual(viewer.page, 'getting-started.md')
+        viewer.show('glossary.md')
+        self.assertIn('Adult-directed speech', viewer.text.get('1.0', 'end'), 'tables are drawn')
+        self.assertEqual(self.opened, [])
+        self.assertEqual(self.errors, [])
+
+    def test_guide_window_search_finds_pages_and_marks_the_words(self):
+        viewer = self.application.open_guide()
+        viewer.query.set('Not labelled yet')
+        results = viewer.find()
+        self.assertIn('glossary.md', [page for page, _ in results])
+        viewer.show_found('glossary.md', 'labelled')
+        self.assertTrue(viewer.text.tag_ranges('found'))
+        viewer.query.set('zzqx nothing')
+        self.assertEqual(viewer.find(), [])
+        self.assertIn('No page of the guide', viewer.text.get('1.0', 'end'))
+        viewer.back()
+        self.assertEqual(viewer.page, 'glossary.md')
+
+    def test_guide_window_reopens_after_it_is_closed(self):
+        first = self.application.open_guide('glossary.md')
+        first.close()
+        second = self.application.open_guide('shortcuts.md')
+        self.assertIsNot(first, second)
+        self.assertTrue(second.exists())
+
     def test_guide_is_served_as_a_web_page_from_this_computer_only(self):
-        self.application.open_guide('getting-started.md')
+        self.application.open_guide_in_browser('getting-started.md')
         url = self.opened[-1]
         self.assertEqual(urlparse(url).hostname, '127.0.0.1')
         with urlopen(url, timeout=5) as response:
             self.assertEqual(response.headers.get_content_type(), 'text/html')
             self.assertIn(b'Getting started', response.read())
+        self.application.open_guide_in_browser('pilot-review.md', 'listen-label-and-approve')
+        self.assertTrue(self.opened[-1].endswith('/guide/pilot-review.html#listen-label-and-approve'))
         self.assertEqual(self.errors, [])
+
+    def test_guide_window_offers_the_browser(self):
+        viewer = self.application.open_guide('glossary.md')
+        button = next(
+            child
+            for frame in viewer.window.winfo_children()
+            for child in frame.winfo_children()
+            if isinstance(child, ttk.Button) and child.cget('text') == 'Open in web browser'
+        )
+        self.assertTrue(hasattr(button, 'tooltip'))
+        button.invoke()
+        self.assertIn('/guide/glossary.html', self.opened[-1])
 
     def test_online_guide_is_the_fallback(self):
         with patch.object(help_ui.guide_server, 'address', side_effect=OSError('no port')):
             with patch.object(help_ui.webbrowser, 'open', side_effect=[False, True]) as opened:
-                self.application.open_guide('glossary.md')
+                self.application.open_guide_in_browser('glossary.md')
         self.assertTrue(opened.call_args_list[-1].args[0].startswith('https://github.com/MAHanafy/ADELA/'))
         self.assertEqual(self.errors, [])
 
     def test_a_browser_that_does_not_open_is_explained(self):
         with patch.object(help_ui.webbrowser, 'open', return_value=False):
-            self.assertIsNone(self.application.open_guide('glossary.md'))
-        self.assertIn('Open this file yourself', self.errors[-1])
+            self.assertIsNone(self.application.open_guide_in_browser('glossary.md'))
+        self.assertIn('Help > User guide', self.errors[-1])
 
     def test_every_button_and_check_box_has_a_tip_and_every_tip_has_a_control(self):
         texts = set()
