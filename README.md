@@ -6,7 +6,7 @@
 
 Adult-Directed and child-directed Emotion Labeling Assistant. Formerly named ANVUREL; saved settings and work carry over.
 
-Version 3.5.0
+Version 3.6.0
 
 ADELA is a Windows desktop application that helps a research team label adult speech in LENA recordings. It prepares short excerpts, imports adult segments from the ITS file, suggests who was speaking to whom, plays each piece of speech, and records the team's labels and approvals. All audio processing stays on the computer.
 
@@ -48,7 +48,7 @@ The same guide is installed with ADELA and opens in your web browser without an 
 
 ## Install
 
-Get `ADELA-Setup-3.5.0.exe` from the [Releases page](https://github.com/MAHanafy/ADELA/releases), or from the person who maintains ADELA for your team, and run it. Python is included. The installer is unsigned, so Windows may show **Windows protected your PC**; if your institution allows it, choose **More info** and then **Run anyway**, or ask IT to approve it first. Praat is optional and installed separately; ADELA uses it only for editing boundaries.
+Get `ADELA-Setup-3.6.0.exe` from the [Releases page](https://github.com/MAHanafy/ADELA/releases), or from the person who maintains ADELA for your team, and run it. Python is included. The installer is unsigned, so Windows may show **Windows protected your PC**; if your institution allows it, choose **More info** and then **Run anyway**, or ask IT to approve it first. Praat is optional and installed separately; ADELA uses it only for editing boundaries.
 
 ADELA keeps its settings and logs under `%LOCALAPPDATA%\ANVUREL`. The installer contains no recordings, transcripts or results. See [Getting started](docs/guide/getting-started.md) for details.
 
@@ -56,13 +56,13 @@ ADELA keeps its settings and logs under `%LOCALAPPDATA%\ANVUREL`. The installer 
 
 If you use ADELA in your research, please cite the version you used:
 
-> Hanafy, M., Kondaurova, M., Popa, D., & VanDam, M. (2026). *ADELA: Adult-Directed and child-directed Emotion Labeling Assistant* (Version 3.5.0) [Computer software]. https://github.com/MAHanafy/ADELA
+> Hanafy, M., Kondaurova, M., Popa, D., & VanDam, M. (2026). *ADELA: Adult-Directed and child-directed Emotion Labeling Assistant* (Version 3.6.0) [Computer software]. https://github.com/MAHanafy/ADELA
 
 ```bibtex
 @software{hanafy_adela,
   author  = {Hanafy, Mohamed and Kondaurova, Maria and Popa, Dan and VanDam, Mark},
   title   = {{ADELA}: Adult-Directed and child-directed Emotion Labeling Assistant},
-  version = {3.5.0},
+  version = {3.6.0},
   year    = {2026},
   url     = {https://github.com/MAHanafy/ADELA}
 }
@@ -85,8 +85,8 @@ GitHub Actions builds the installer on every push to `main` and on every pull re
 To publish a version, update the version number (`VERSION` in `src/automation.py`, `AppVersion` in `installer/ADELA.iss`, `version` and `date-released` in `CITATION.cff`, this README including **How to cite**, and `CHANGELOG.md`), push to `main`, then push a tag named after it:
 
 ```powershell
-git tag v3.5.0
-git push origin v3.5.0
+git tag v3.6.0
+git push origin v3.6.0
 ```
 
 The tag build publishes the installer and its checksum on the [Releases page](https://github.com/MAHanafy/ADELA/releases). It stops if the tag does not match `AppVersion`. Compare the checksum with PowerShell's `Get-FileHash -Algorithm SHA256` result before sharing the installer. Zenodo archives each published release and gives it its own DOI; the metadata it uses comes from `.zenodo.json`, so keep that file in step with `CITATION.cff`.

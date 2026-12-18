@@ -1,5 +1,5 @@
 #define AppName "ADELA"
-#define AppVersion "3.5.0"
+#define AppVersion "3.6.0"
 #define AppExe "ADELA.exe"
 
 [Setup]

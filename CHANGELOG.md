@@ -1,6 +1,6 @@
 # Change history
 
-## Unreleased
+## Version 3.6.0
 
 Clearer messages and fewer dead ends, after a review of every message in the app. No message asks the user to run a script, and none names an internal file or setting key.
 
