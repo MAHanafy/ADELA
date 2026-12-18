@@ -65,9 +65,9 @@ def _form(values, duration):
     if not isinstance(values, dict) or set(values) != set(FORM_FIELDS):
         raise ValueError('A form draft needs speaker, valence, arousal, start, and end values.')
     permitted = {
-        'speaker': ('', '?', 'FAN-?', 'MAN-?') + core.SPEAKERS,
-        'valence': ('', '?', '+1', '0', '-1'),
-        'arousal': ('', '?', '+1', '-1'),
+        'speaker': ('', '?', 'FAN-?', 'MAN-?') + core.JUDGED['speaker_speech'],
+        'valence': ('', '?') + core.JUDGED['valence'],
+        'arousal': ('', '?') + core.JUDGED['arousal'],
     }
     if any(values[key] not in choices for key, choices in permitted.items()):
         raise ValueError('The form draft contains an unsupported label.')

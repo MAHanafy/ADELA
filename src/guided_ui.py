@@ -83,7 +83,12 @@ class GuidedReviewMixin:
         for title, key in [('Speaker and listener', 'speaker'), ('Valence', 'valence'), ('Arousal', 'arousal')]:
             box = ttk.LabelFrame(page, text=title, padding=5)
             box.pack(fill='x', pady=3)
-            theme.choice_buttons(box, self.vars[key], [(word, code) for code, word in ui_text.FIELDS[key].items()])
+            options = [(word, code) for code, word in ui_text.choices(key)]
+            # Speaker has eight choices: two rows keep them all visible on a laptop screen.
+            for part in (options[:4], options[4:]) if len(options) > 5 else (options,):
+                line = ttk.Frame(box)
+                line.pack(fill='x', anchor='w')
+                theme.choice_buttons(line, self.vars[key], part)
             self.invalid_targets[key].append((box, 'TLabelframe', 'Invalid.TLabelframe'))
         bounds = ttk.Frame(page)
         bounds.pack(fill='x', pady=6)
@@ -91,6 +96,9 @@ class GuidedReviewMixin:
             ttk.Label(bounds, text=title).pack(side='left', padx=(0, 5))
             ttk.Entry(bounds, textvariable=self.vars[key], width=12).pack(side='left', padx=(0, 12))
         ttk.Button(bounds, text='Apply boundaries', command=self.boundaries).pack(side='left')
+        ttk.Label(bounds, text='Or drag an edge of the target on the waveform.', style='Muted.TLabel').pack(
+            side='left', padx=8
+        )
         primary = ttk.Frame(footer)
         primary.pack(fill='x', pady=(2, 4))
         ttk.Label(primary, text='Reviewer ID').pack(side='left', padx=(0, 6))

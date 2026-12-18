@@ -4,7 +4,9 @@ Per dimension (speaker, register, addressee, boundary in 4-code and 3-code views
 speaker-register pair): raw agreement, Cohen's kappa for each coder pair, Fleiss' kappa for items coded
 by exactly coders_per_block coders, and confusion matrices of LENA speaker and rule-based suggestions
 against the human majority, separately for blind and assisted coding. Kappa is reported, not used as a
-pass or fail rule. Every individual vote is kept in the export.
+pass or fail rule. Every individual vote is kept in the export. UNKNOWN is a judgement like any other in
+the agreement figures; the share of UNKNOWN votes is reported, items with any UNKNOWN vote are marked
+needs_expert, and a gold-standard item needs a majority that is not UNKNOWN.
 
 Usage:
     python src\\agreement.py --project FOLDER [--out FOLDER]
@@ -190,6 +192,7 @@ def report(project, out=None):
             'sensitive' if 'sensitive' in confidentiality else 'uncertain' if 'uncertain' in confidentiality else ''
         )
         row['held_for_review'] = row['confidentiality_flag'] != '' or row['block_id'] in held
+        row['needs_expert'] = any(stage1_labels.is_unknown(r) for r in coders.values())
         row['gs_included'] = (
             row['split'] == 'GS'
             and len(coders) >= 2
@@ -197,6 +200,7 @@ def report(project, out=None):
             and row['majority_register'] != ''
             and row['majority_speaker_register'] != ''
             and not row['held_for_review']
+            and stage1_labels.UNKNOWN not in (row['majority_speaker'], row['majority_register'])
         )
         consensus.append(row)
         for _coder, r in sorted(coders.items()):
@@ -208,9 +212,9 @@ def report(project, out=None):
                         'coder',
                         'mode',
                         'speaker',
-                        'speaker_junk_reason',
+                        'speaker_other_reason',
                         'register',
-                        'register_junk_reason',
+                        'register_other_reason',
                         'addressee',
                         'boundary',
                         'boundary_3code',
@@ -248,6 +252,8 @@ def report(project, out=None):
             r['split'] == 'GS' and not r['gs_included'] and not r['held_for_review'] for r in consensus
         ),
         held_for_review=sum(r['held_for_review'] for r in consensus),
+        needs_expert=sum(r['needs_expert'] for r in consensus),
+        **stage1_labels.unknown_share(r for coders in by_item.values() for r in coders.values()),
         kappa_target_speaker_register=settings['kappa_target_speaker_register'],
         **stage1_settings.record(settings),
     )

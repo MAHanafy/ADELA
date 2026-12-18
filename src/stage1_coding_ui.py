@@ -36,6 +36,8 @@ class Stage1CodingMixin:
         self.coding_view = None
         self.coding_message = tk.StringVar(value='')
         self.coding_row_labels = {}
+        self.coding_step = tk.StringVar(value='')
+        self.coding_block_button = None
 
     def make_stage1_coding(self):
         page = self.coding_page = self._coding_scroll_area()
@@ -95,7 +97,15 @@ class Stage1CodingMixin:
             ('Play target with context', lambda: self.coding_play_target(context=True)),
             ('Stop', self.stop_audio),
         ):
-            ttk.Button(sound, text=text, command=command).pack(side='left', padx=(0, 6))
+            button = ttk.Button(sound, text=text, command=command)
+            button.pack(side='left', padx=(0, 6))
+            if command == self.coding_play_block:
+                self.coding_block_button = button
+        # The next step, in plain words, right above the form, so a locked form always says how to unlock it.
+        step = ttk.Label(page, textvariable=self.coding_step, style='Callout.TLabel')
+        step.pack(fill='x', pady=(3, 3))
+        self.coding_step_label = step
+        self.coding_wrapped.append(step)
         form = ttk.Frame(page)
         form.pack(fill='x')
 
@@ -115,19 +125,19 @@ class Stage1CodingMixin:
                 widgets=self.coding_widgets,
             )
             if reason_key:
-                ttk.Label(box, text='Junk reason').pack(side='left', padx=(12, 4))
+                ttk.Label(box, text='OTHER reason').pack(side='left', padx=(12, 4))
                 c = ttk.Combobox(
                     box,
                     textvariable=self.coding_vars[reason_key],
-                    values=('',) + labels.JUNK_REASONS,
+                    values=('',) + labels.OTHER_REASONS,
                     state='readonly',
                     width=18,
                 )
                 c.pack(side='left')
                 self.coding_widgets.append(c)
 
-        radios(0, 'Speaker', 'speaker', labels.SPEAKER, 'speaker_junk_reason')
-        radios(1, 'Register', 'register', labels.REGISTER, 'register_junk_reason')
+        radios(0, 'Speaker', 'speaker', labels.SPEAKER, 'speaker_other_reason')
+        radios(1, 'Register', 'register', labels.REGISTER, 'register_other_reason')
         radios(2, 'Addressee', 'addressee', labels.ADDRESSEE)
         radios(3, 'Boundary', 'boundary', labels.BOUNDARY, captions=ui_text.BOUNDARY)
         row_label(4, 'Boundary reasons', 'boundary_reasons')
@@ -154,8 +164,10 @@ class Stage1CodingMixin:
             var.trace_add('write', lambda *a: self.coding_clear_mark('boundary_reasons'))
         tips = ttk.Label(
             page,
-            text='Play the whole block first; the form unlocks after that. Addressee is required for gold-standard blocks. '
-            'Do not write sensitive details in notes. Blind blocks show no LENA label or suggestion until you submit.',
+            text='Play the whole block first; the form unlocks after that. OTHER means neither of the named choices '
+            '(for speaker, neither FAN nor MAN). Choose UNKNOWN when you cannot decide: it is a valid answer, and an '
+            'expert reviews it later. Addressee is required for gold-standard blocks. Do not write sensitive details in '
+            'notes. Blind blocks show no LENA label or suggestion until you submit.',
             wraplength=theme.px(1150),
         )
         tips.pack(anchor='w')
@@ -233,7 +245,32 @@ class Stage1CodingMixin:
         if not self.coding_coder.get():
             raise ValueError('Choose your coder ID first.')
 
+    def coding_next_step(self):
+        """The one thing the coder has to do next, in plain words."""
+        if self.stage1_meta is None:
+            return 'Next step: choose Open project and the Stage 1 project folder.'
+        if not self.coding_coder.get():
+            return 'Next step: choose your coder ID at the top.'
+        if not self.coding_block:
+            return 'Next step: select a block in the list on the left.'
+        if self.coding_block['block_id'] not in self.coding_played:
+            return 'Next step: press Play whole block. The labels unlock once you have started listening to the whole block.'
+        if not self.coding_target_tree.selection():
+            return 'Next step: select a target in the list on the right.'
+        return 'Labels unlocked: choose the labels for the selected target, then press Submit and next target.'
+
+    def coding_show_step(self):
+        self.coding_step.set(self.coding_next_step())
+        waiting = (
+            self.coding_block is not None
+            and self.coding_block['block_id'] not in self.coding_played
+            and self.coding_block_button is not None
+        )
+        if self.coding_block_button is not None:
+            self.coding_block_button.configure(style='Accent.TButton' if waiting else 'TButton')
+
     def coding_lock(self, locked):
+        self.coding_show_step()
         for widget in self.coding_widgets:
             try:
                 widget.configure(
@@ -372,7 +409,9 @@ class Stage1CodingMixin:
                     f"{t['end']:.3f}",
                     f"{t['duration']:.3f}",
                     t['speaker'] if show else 'hidden',
-                    suggestion['register'] if show else 'hidden',
+                    (suggestion['register'] if suggestion['register'] in ('CDS', 'ADS') else 'none')
+                    if show
+                    else 'hidden',
                     'coded' if done else '',
                 ),
             )
@@ -408,9 +447,10 @@ class Stage1CodingMixin:
         elif self.coding_mode() == 'assisted':
             suggestion = labels.suggestion_for(t, self.coding_predictions)
             values['speaker'] = t['speaker']
-            if suggestion['register'] in labels.REGISTER:
+            # A missing suggestion is never filled in as the coder's UNKNOWN judgement.
+            if suggestion['register'] in ('CDS', 'ADS'):
                 values['register'] = suggestion['register']
-            if suggestion['addressee'] in labels.ADDRESSEE:
+            if suggestion['addressee'] in ('child', 'adult'):
                 values['addressee'] = suggestion['addressee']
         for key, var in self.coding_vars.items():
             var.set(values[key])
@@ -570,7 +610,9 @@ class Stage1CodingMixin:
             wraplength=theme.px(960),
             text=(
                 f"{summary['utterances']} utterances and {summary['votes']} votes. Gold standard: {summary['gs_included']} included, "
-                f"{summary['gs_excluded_no_majority']} without a majority, {summary['held_for_review']} held for confidentiality review. "
+                f"{summary['gs_excluded_no_majority']} without a usable majority, {summary['held_for_review']} held for confidentiality review. "
+                f"UNKNOWN: {summary['unknown_any']} of {summary['records']} votes ({100 * summary['unknown_any_share']:.1f}%), "
+                f"{summary['needs_expert']} utterances need expert review. "
                 f"Target kappa for speaker and register: {summary['kappa_target_speaker_register']}."
             ),
         ).pack(anchor='w', pady=(2, 8))
@@ -695,9 +737,11 @@ class Stage1CodingMixin:
                 raise ValueError('Open a Stage 1 project first.')
             review, flagged = labels.review_queue(self.stage1_project, self.stage1_settings)
             corrections = labels.correction_queue(self.stage1_project, self.stage1_settings)
+            unknown = labels.unknown_queue(self.stage1_project, self.stage1_settings)
+            share = labels.unknown_share(labels.all_current(self.stage1_project, self.stage1_settings))
             window = tk.Toplevel(self.root)
             window.title('Stage 1 review queues')
-            window.geometry(f'{theme.px(900)}x{theme.px(520)}')
+            window.geometry(f'{theme.px(900)}x{theme.px(700)}')
             for title, rows, columns in (
                 (
                     f"Confidentiality review for {self.stage1_settings['supervisor']}: {len(review)} utterances, "
@@ -709,6 +753,12 @@ class Stage1CodingMixin:
                     f"Boundary corrections (B2) for {self.stage1_settings['correction_reviewer']}: {len(corrections)}",
                     corrections,
                     ('utterance_id', 'coder', 'boundary_reasons', 'start_s', 'end_s'),
+                ),
+                (
+                    f"Judged UNKNOWN, for expert review: {len(unknown)} labels "
+                    f"({100 * share['unknown_any_share']:.1f}% of {share['records']} submitted labels)",
+                    unknown,
+                    ('utterance_id', 'coder', 'speaker', 'register', 'addressee'),
                 ),
             ):
                 ttk.Label(window, text=title).pack(anchor='w', padx=8, pady=(8, 2))

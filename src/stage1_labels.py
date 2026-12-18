@@ -3,6 +3,11 @@
 Each coder's labels are appended to labels/<coder>.jsonl in the project; nothing is rewritten. A new
 submission for the same target supersedes the earlier one, and both stay in the file. Original LENA
 labels and times are stored alongside the human fields and are never changed.
+
+Labels are kept neutral and the same as on the Review tab: OTHER means neither of the named classes
+(for speaker, neither FAN nor MAN), and UNKNOWN is a valid judgement for a coder who cannot decide.
+UNKNOWN items go to an expert queue, and their share is reported. Files written before 3.5.0 used JUNK
+and 'unclear'; read() maps them to OTHER and 'unknown'.
 """
 
 import json
@@ -16,10 +21,12 @@ import automation
 import blocks
 import stage1_settings
 
-SPEAKER = ('FAN', 'MAN', 'JUNK')
-REGISTER = ('CDS', 'ADS', 'JUNK')
-JUNK_REASONS = ('child_voice', 'tv_media', 'overlapping_adults', 'non_speech', 'muffled_unclear', 'non_english')
-ADDRESSEE = ('child', 'adult', 'pet', 'self', 'unclear')
+OTHER = 'OTHER'
+UNKNOWN = 'UNKNOWN'
+SPEAKER = ('FAN', 'MAN', OTHER, UNKNOWN)
+REGISTER = ('CDS', 'ADS', OTHER, UNKNOWN)
+OTHER_REASONS = ('child_voice', 'tv_media', 'overlapping_adults', 'non_speech', 'muffled_unclear', 'non_english')
+ADDRESSEE = ('child', 'adult', 'pet', 'self', 'unknown')
 BOUNDARY = ('B0', 'B1', 'B2', 'B3')
 BOUNDARY_REASONS = (
     'truncated_start',
@@ -33,9 +40,9 @@ BOUNDARY_REASONS = (
 CONFIDENTIALITY = ('non_sensitive', 'sensitive', 'uncertain')
 FIELDS = (
     'speaker',
-    'speaker_junk_reason',
+    'speaker_other_reason',
     'register',
-    'register_junk_reason',
+    'register_other_reason',
     'addressee',
     'boundary',
     'boundary_reasons',
@@ -59,9 +66,9 @@ def mode_for(row):
 def blank():
     return dict(
         speaker='',
-        speaker_junk_reason='',
+        speaker_other_reason='',
         register='',
-        register_junk_reason='',
+        register_other_reason='',
         addressee='',
         boundary='',
         boundary_reasons=[],
@@ -75,12 +82,12 @@ def problems(values, split):
     found = []
     if values['speaker'] not in SPEAKER:
         found.append('speaker')
-    elif values['speaker'] == 'JUNK' and values['speaker_junk_reason'] not in JUNK_REASONS:
-        found.append('speaker junk reason')
+    elif values['speaker'] == OTHER and values['speaker_other_reason'] not in OTHER_REASONS:
+        found.append('speaker OTHER reason')
     if values['register'] not in REGISTER:
         found.append('register')
-    elif values['register'] == 'JUNK' and values['register_junk_reason'] not in JUNK_REASONS:
-        found.append('register junk reason')
+    elif values['register'] == OTHER and values['register_other_reason'] not in OTHER_REASONS:
+        found.append('register OTHER reason')
     if values['addressee'] not in ADDRESSEE + ('',) or (split == 'GS' and not values['addressee']):
         found.append('addressee (required for gold-standard blocks)' if split == 'GS' else 'addressee')
     if values['boundary'] not in BOUNDARY:
@@ -102,12 +109,12 @@ def problems(values, split):
 
 
 def clean(values):
-    """Drop junk reasons and boundary reasons that do not apply, so stored records stay unambiguous."""
+    """Drop OTHER reasons and boundary reasons that do not apply, so stored records stay unambiguous."""
     value = dict(values)
-    if value['speaker'] != 'JUNK':
-        value['speaker_junk_reason'] = ''
-    if value['register'] != 'JUNK':
-        value['register_junk_reason'] = ''
+    if value['speaker'] != OTHER:
+        value['speaker_other_reason'] = ''
+    if value['register'] != OTHER:
+        value['register_other_reason'] = ''
     if value['boundary'] == 'B0':
         value['boundary_reasons'] = []
     value['notes'] = value['notes'].strip()
@@ -151,12 +158,47 @@ def read(project, coder):
     for number, line in enumerate(path.read_text(encoding='utf-8').splitlines(), 1):
         if line.strip():
             try:
-                records.append(json.loads(line))
+                records.append(normalize(json.loads(line)))
             except ValueError:
                 raise ValueError(
                     f'{path.name} line {number} is damaged. Restore it from backup before coding.'
                 ) from None
     return records
+
+
+def normalize(record):
+    """Show a record written before 3.5.0 in the current labels: JUNK is OTHER, 'unclear' is 'unknown'."""
+    record = dict(record)
+    for key in ('speaker', 'register'):
+        if record.get(key) == 'JUNK':
+            record[key] = OTHER
+        if f'{key}_junk_reason' in record:
+            record.setdefault(f'{key}_other_reason', record.pop(f'{key}_junk_reason'))
+    if record.get('addressee') == 'unclear':
+        record['addressee'] = 'unknown'
+    return record
+
+
+def is_unknown(record):
+    """True when the coder judged speaker, register or addressee as UNKNOWN."""
+    return UNKNOWN in (record.get('speaker'), record.get('register')) or record.get('addressee') == 'unknown'
+
+
+def unknown_share(records):
+    """How many records hold an UNKNOWN judgement, overall and per dimension, with shares from 0 to 1."""
+    records = list(records)
+    n = len(records)
+    counts = dict(
+        speaker=sum(r.get('speaker') == UNKNOWN for r in records),
+        register=sum(r.get('register') == UNKNOWN for r in records),
+        addressee=sum(r.get('addressee') == 'unknown' for r in records),
+        any=sum(is_unknown(r) for r in records),
+    )
+    return dict(
+        records=n,
+        **{f'unknown_{k}': v for k, v in counts.items()},
+        **{f'unknown_{k}_share': (v / n if n else 0.0) for k, v in counts.items()},
+    )
 
 
 def current(records):
@@ -229,6 +271,14 @@ def review_queue(project, settings):
     return sorted(
         items, key=lambda r: (r['confidentiality'] != 'sensitive', r['block_id'], r['target_number'])
     ), flagged
+
+
+def unknown_queue(project, settings):
+    """Utterances a coder judged UNKNOWN, for the expert or committee to resolve."""
+    return sorted(
+        (r for r in all_current(project, settings) if is_unknown(r)),
+        key=lambda r: (r['block_id'], r['target_number'], r['coder']),
+    )
 
 
 def correction_queue(project, settings):

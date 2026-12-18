@@ -22,6 +22,7 @@ import paths
 import theme
 import ui_text
 import waveform
+from boundary_drag import BoundaryDragMixin
 from comparison_ui import ComparisonUIMixin
 from guided_ui import GuidedReviewMixin
 from help_ui import HelpUIMixin
@@ -97,6 +98,7 @@ class Application(
     ComparisonUIMixin,
     Stage1UIMixin,
     Stage1CodingMixin,
+    BoundaryDragMixin,
 ):
     def __init__(self, root):
         self.root, self.run, self.rows = root, None, []
@@ -153,6 +155,7 @@ class Application(
         self.init_comparison()
         self.init_stage1()
         self.init_stage1_coding()
+        self.init_boundary_drag()
         self.refine = tk.BooleanVar(value=True)
         self.suggest = tk.BooleanVar(value=True)
         self.autoplay = tk.BooleanVar(value=False)
@@ -205,6 +208,8 @@ class Application(
         self.make_comparison()
         self.make_stage1()
         self.make_stage1_coding()
+        for canvas in self.drag_canvases():
+            self.bind_boundary_drag(canvas)
         self.attach_tips()
         if self.role.get() != 'all':
             self.apply_role()
@@ -493,6 +498,9 @@ class Application(
             ttk.Entry(bounds, textvariable=self.vars[key], width=12).pack(side='left', padx=(0, 10))
         ttk.Button(bounds, text='Apply boundaries to all tiers', command=self.boundaries).pack(side='left', padx=4)
         ttk.Button(bounds, text='Exclude selected', command=self.exclude).pack(side='left', padx=4)
+        ttk.Label(bounds, text='Or drag an edge of the target on the waveform.', style='Muted.TLabel').pack(
+            side='left', padx=8
+        )
         bottom = ttk.Frame(page)
         bottom.pack(fill='x', pady=5)
         ttk.Label(bottom, text='Reviewer ID').pack(side='left')
@@ -517,9 +525,14 @@ class Application(
 
     def word_combo(self, parent, key, width):
         """A read-only list showing words while the form variable keeps the stored code."""
-        words = ui_text.FIELDS[key]
         shown = tk.StringVar(value=ui_text.show(key, self.vars[key].get()))
-        combo = ttk.Combobox(parent, textvariable=shown, values=tuple(words.values()), state='readonly', width=width)
+        combo = ttk.Combobox(
+            parent,
+            textvariable=shown,
+            values=tuple(word for _, word in ui_text.choices(key)),
+            state='readonly',
+            width=width,
+        )
         combo.bind('<<ComboboxSelected>>', lambda e: self.vars[key].set(ui_text.code_for(key, shown.get())))
         self.vars[key].trace_add('write', lambda *a: shown.set(ui_text.show(key, self.vars[key].get())))
         combo.shown = shown
@@ -838,7 +851,12 @@ class Application(
         approved = sum(self.is_approved(r) for r in self.rows)
         count = sum(self.is_candidate(r) for r in self.rows)
         excluded = f' | {len(self.excluded)} excluded' if self.excluded else ''
-        self.review_progress.set(f'{approved} of {count} candidates approved. Unknown labels remain for review.')
+        unknown = sum(self.is_approved(r) and core.is_unknown(r) for r in self.rows)
+        share = f' ({100 * unknown / approved:.1f}%)' if approved else ''
+        self.review_progress.set(
+            f'{approved} of {count} candidates approved. {unknown} approved with an UNKNOWN judgement{share}, '
+            'for expert review.'
+        )
         self.status.set(
             f'{self.run.name} | {self.meta["group"]} | {count} candidates | {approved} approved{excluded} | source offset {self.meta["source_offset"]:.3f} s'
         )

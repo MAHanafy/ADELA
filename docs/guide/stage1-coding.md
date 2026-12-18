@@ -16,15 +16,17 @@ Your supervisor gives you a project folder and your coder ID. To practise first,
 
 The numbers in the picture match the steps below. On a small screen, such as a laptop, scroll down with the mouse wheel or the scroll bar at the right to reach the form and **Submit and next target**. Pressing Tab also scrolls to the next field.
 
-1. Select a block and choose **Play whole block**. Listen to the whole block before you label anything: it tells you who is talking and to whom. The form unlocks when the block starts playing.
+1. Select a block and choose **Play whole block**. Listen to the whole block before you label anything: it tells you who is talking and to whom. The labels stay greyed out until the block starts playing. The highlighted line above the form always says what to do next, and **Play whole block** is highlighted until you press it.
 2. Select a numbered target. **Play target** plays it alone; **Play target with context** adds the context seconds before and after.
 3. Fill in the form:
-   - **Speaker**: FAN, MAN, or JUNK with a reason.
-   - **Register**: CDS, ADS, or JUNK with a reason.
-   - **Addressee**: child, adult, pet, self or unclear. It is required in gold-standard blocks and optional elsewhere.
+   - **Speaker**: FAN, MAN, OTHER or UNKNOWN. OTHER means neither FAN nor MAN, and needs a reason, such as **child voice** or **tv media**.
+   - **Register**: CDS, ADS, OTHER or UNKNOWN. OTHER means neither CDS nor ADS, and needs a reason.
+   - **Addressee**: child, adult, pet, self or unknown. It is required in gold-standard blocks and optional elsewhere.
    - **Boundary**: B0 (fine), B1 (minor issue), B2 (needs correction) or B3 (unusable). B1 to B3 need at least one reason, such as **truncated start** or **noise**.
    - **Confidentiality**: not sensitive, sensitive or uncertain, and notes if needed. Do not write sensitive details in the notes.
 4. Choose **Submit and next target**. ADELA saves the label and selects the next target you have not coded. If something is missing, the message lists each item.
+
+Choose UNKNOWN when you cannot decide. It is a valid answer, not a mistake: an expert or the team reviews every UNKNOWN later, and the share of UNKNOWN answers is reported. The same words are used on the Review tab.
 
 Follow your project's coding manual for every decision. Rest the pointer on a boundary reason to see a short description.
 

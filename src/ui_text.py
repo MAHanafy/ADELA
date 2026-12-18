@@ -8,12 +8,18 @@ SPEAKER = {
     'FAN-ADS': 'FAN to adult',
     'MAN-CDS': 'MAN to child',
     'MAN-ADS': 'MAN to adult',
-    'FAN-?': 'FAN, listener unknown',
-    'MAN-?': 'MAN, listener unknown',
-    '?': 'Unknown',
+    'FAN-UNKNOWN': 'FAN, listener UNKNOWN',
+    'MAN-UNKNOWN': 'MAN, listener UNKNOWN',
+    'OTHER': 'OTHER (not FAN or MAN)',
+    'UNKNOWN': 'UNKNOWN',
+    'FAN-?': 'FAN, listener not determined',
+    'MAN-?': 'MAN, listener not determined',
+    '?': 'Not labelled yet',
 }
-VALENCE = {'+1': 'Positive', '0': 'Neutral', '-1': 'Negative', '?': 'Unknown'}
-AROUSAL = {'+1': 'High', '-1': 'Low', '?': 'Unknown'}
+VALENCE = {'+1': 'Positive', '0': 'Neutral', '-1': 'Negative', 'UNKNOWN': 'UNKNOWN', '?': 'Not labelled yet'}
+AROUSAL = {'+1': 'High', '-1': 'Low', 'UNKNOWN': 'UNKNOWN', '?': 'Not labelled yet'}
+# Codes that only mean "not labelled yet". They are shown, but a reviewer does not choose them.
+PENDING = ('?', 'FAN-?', 'MAN-?')
 FIELDS = {'speaker': SPEAKER, 'valence': VALENCE, 'arousal': AROUSAL}
 
 TALKER = {'FAN': 'FAN', 'MAN': 'MAN', 'CHN': 'the child'}
@@ -42,6 +48,11 @@ def show(field, code):
     return FIELDS[field].get(code, code)
 
 
+def choices(field):
+    """(code, word) pairs a reviewer can choose for a field, in form order."""
+    return [(code, word) for code, word in FIELDS[field].items() if code not in PENDING]
+
+
 def code_for(field, text):
     """The stored code for a word shown by show(); a code passes through unchanged."""
     for code, word in FIELDS[field].items():
@@ -68,7 +79,8 @@ def suggestion_text(evidence):
     if not suggested:
         return 'No automatic suggestion for these boundaries (they were changed or never had one). Label by listening.'
     because = REASON.get(reason, reason[:1].lower() + reason[1:] if reason else 'no recorded reason')
-    sentence = f'Suggested: {show("speaker", suggested)}, based on {because}.'
+    word = 'no speaker' if suggested == '?' else show('speaker', suggested)
+    sentence = f'Suggested: {word}, based on {because}.'
     turns = []
     for item in evidence.get('evidence', [])[:3]:
         source = SOURCE.get(item.get('source', ''), item.get('source', ''))

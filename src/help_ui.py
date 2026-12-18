@@ -13,6 +13,7 @@ import automation
 import core
 import errors
 import guide
+import guide_server
 import home_ui
 import practice
 import theme
@@ -277,15 +278,33 @@ class HelpUIMixin:
         self.tooltips = attach_tips(self.root)
 
     def open_guide(self, page='README.md', section=None):
-        """Build the guide into the help folder and open a page of it in the default browser."""
+        """Build the guide into the help folder and show a page of it in the default browser.
+
+        The page is served from this computer (http://127.0.0.1), because some browsers download a local
+        .html file instead of showing it. If that fails, the local file opens, and then the online guide.
+        """
 
         def action():
             guide.build(self.help_dir)
-            target = guide.page_file(self.help_dir, page, section)
-            if not webbrowser.open(target.as_uri()):
-                raise ValueError(f'No web browser could open the guide. Open this file yourself: {target}')
-            self.status.set('The user guide opened in your web browser.')
-            return target
+            try:
+                target = guide_server.address(self.help_dir, guide.html_name(page), section)
+            except OSError:
+                target = guide.page_file(self.help_dir, page, section).as_uri()
+            if webbrowser.open(target) or webbrowser.open(guide_server.online(page)):
+                self.status.set('The user guide opened in your web browser.')
+                return target
+            raise ValueError(
+                f'No web browser could open the guide. Open this file yourself: {guide.page_file(self.help_dir, page)} '
+                f'or read it online at {guide_server.online(page)}'
+            )
+
+        return self.guard(action)
+
+    def open_online_guide(self, page='README.md'):
+        def action():
+            if not webbrowser.open(guide_server.online(page)):
+                raise ValueError(f'No web browser could open the guide. Its address is {guide_server.online(page)}')
+            return guide_server.online(page)
 
         return self.guard(action)
 

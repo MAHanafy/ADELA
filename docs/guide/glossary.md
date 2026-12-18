@@ -32,6 +32,7 @@ Words used in ADELA and in this guide, in alphabetical order. Labels are shown i
 | **LENA** | The recorder and software that produced the WAV and ITS files. |
 | **MAN** | Male adult near the recorder, a LENA speaker class. |
 | **Majority** | In Stage 1, the label chosen by at least two coders with no tie. |
+| **OTHER** | A label for a segment that is neither of the named choices: for speaker, neither FAN nor MAN; for register, neither CDS nor ADS. It replaces JUNK, so the wording stays neutral. |
 | **Pilot blocks** | In Stage 1, whole blocks from a few training families, each coded by several coders. Not the same as *pilot review*. |
 | **Pilot review** | Labeling speaker, listener, valence and arousal in prepared excerpts, then exporting approved clips. |
 | **Practice blocks** | In Stage 1, blocks that every coder receives first, for practice. |
@@ -43,6 +44,7 @@ Words used in ADELA and in this guide, in alphabetical order. Labels are shown i
 | **Target** | In Stage 1, a FAN or MAN segment of at least 600 ms that coders label. |
 | **TextGrid** | Praat's annotation file. ADELA keeps three tiers in it: speaker and listener, valence and arousal. |
 | **Tier** | One row of labels in a TextGrid. |
+| **UNKNOWN** | A valid judgement when you cannot decide. UNKNOWN items go to an expert or the team, and their share is reported. Not the same as *not labelled yet*. |
 | **Valence** | Whether the speaker sounds Positive (`+1`), Neutral (`0`) or Negative (`-1`). |
 | **WAV** | The uncompressed audio file of a recording. |
 

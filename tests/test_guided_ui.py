@@ -245,3 +245,42 @@ class GuidedDesktopTests(Fixture):
         self.assertNotEqual(a.vars['valence'].get(), '+1')
         self.assertFalse(a.dirty)
         self.assertEqual(core.load_run(self.run)[2], {})
+
+    def test_dragging_an_edge_moves_the_boundary_without_typing(self):
+        a = self.application
+        index = next(i for i in range(1, len(a.rows) - 1))
+        a.tree.selection_set(str(index))
+        a.select()
+        a.root.geometry('1200x800')
+        a.show_page(a.review_tab)
+        self.tk.deiconify()
+        self.tk.update()
+        a.redraw_selection()
+        self.tk.update()
+        row = dict(a.rows[index])
+        view = a.drag_view(a.canvas)
+        event = type('Event', (), {})
+        event.x = view.x(row['end'])
+        self.assertEqual(a.drag_edge_at(a.canvas, event.x), 'end')
+        a.drag_start(a.canvas, event)
+        # Drag far past the next interval: the edge stops before it, so no interval is removed.
+        event.x = view.w * 10
+        a.drag_move(a.canvas, event)
+        moved = float(a.vars['end'].get())
+        self.assertGreater(moved, row['end'])
+        self.assertLess(moved, a.rows[index + 1]['end'])
+        a.drag_end(a.canvas, event)
+        self.tk.update()
+        self.assertEqual(self.messages, [])
+        _, rows, _ = core.load_run(self.run)
+        self.assertAlmostEqual(rows[index]['end'], moved, places=6)
+        self.assertAlmostEqual(rows[index + 1]['start'], moved, places=6)
+        self.assertEqual(len(rows), len(a.rows))
+
+    def test_outer_edge_of_the_excerpt_cannot_be_dragged(self):
+        a = self.application
+        a.focused_index = 0
+        a.vars['start'].set('0'), a.vars['end'].set(str(a.rows[0]['end']))
+        self.assertIsNone(a.drag_limits('start'))
+        a.focused_index = len(a.rows) - 1
+        self.assertIsNone(a.drag_limits('end'))
