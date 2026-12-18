@@ -66,7 +66,7 @@ Find the message you see, or the problem you have. Messages from ADELA say what 
 
 **"The Stage 1 settings changed after the assignment was made."** The assignment belongs to the exact settings it was made with. Put the settings back, or start a new project. Ask your supervisor.
 
-**"This project already has an assignment."** Assignments are made once. Moving a coder's unfinished blocks to other coders is done from the command line; see [Supervisor tools](supervisor.md).
+**"This project already has an assignment, so nothing was changed."** An assignment is made once per project, and the practice project comes with one already. If a coder leaves, the person who maintains ADELA for your team can move their unfinished blocks to other coders; see [Supervisor tools](supervisor.md#create-the-assignment).
 
 ## Transcripts
 

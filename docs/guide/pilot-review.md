@@ -18,7 +18,7 @@ On the **Prepare** tab, the **One recording** page prepares an excerpt of one re
 6. Leave **Suggest CDS/ADS** on for draft speaker and listener labels.
 7. Choose **Prepare draft**. When the draft is ready, **Review > Guided review** opens.
 
-Matching WAV and ITS names do not prove that the files belong together. Listen to a few candidates and check their timing. Without an ITS file, every sounding region becomes a candidate and the speaker stays unknown; noise, television and the child's voice can then appear among the candidates.
+Matching WAV and ITS names do not prove that the files belong together. Listen to a few candidates and check their timing. Without an ITS file, every sounding region becomes a candidate and the speaker is left **Not labelled yet**; noise, television and the child's voice can then appear among the candidates.
 
 ## Prepare a whole folder
 
@@ -111,7 +111,7 @@ When you finish, Praat may show a **Trust** window. Choose **Yes, I allow this s
 
 ADELA keeps a copy of the TextGrid in the run's `history` folder before Praat opens. If Praat is closed with its own window controls, ADELA warns you and reloads the TextGrid if it changed. In Praat, <kbd>Shift</kbd> and drag moves boundaries that share a time on several tiers.
 
-If the tiers stop sharing the same boundaries, **Align to speaker tier** on **Review > Table and Praat** rebuilds the valence and arousal intervals from the speaker tier. Labels that conflict become unknown, and a backup is kept.
+If the tiers stop sharing the same boundaries, **Align to speaker tier** on **Review > Table and Praat** rebuilds the valence and arousal intervals from the speaker tier. Labels that conflict are cleared to **Not labelled yet**, and a backup is kept.
 
 ## Export approved clips
 
@@ -125,9 +125,9 @@ The suggestion rules read the adult segments, the child's utterances, the conver
 
 - An adult turn next to a child turn suggests child-directed speech.
 - A turn between a woman and a man suggests adult-directed speech.
-- When the evidence disagrees, or there is none, the label stays unknown.
+- When the evidence disagrees, or there is none, the listener is left as not determined (`FAN-?` or `MAN-?`), which still needs a decision.
 
-Two FAN turns, or two MAN turns, are not treated as two people. Overlapping adult segments keep an unknown label. The rules adapt the project's MATLAB analysis and include all conversation types. They are rules to be checked, with no confidence score, and they never suggest valence or arousal.
+Two FAN turns, or two MAN turns, are not treated as two people. Overlapping adult segments are left **Not labelled yet**. The rules adapt the project's MATLAB analysis and include all conversation types. They are rules to be checked, with no confidence score, and they never suggest valence or arousal.
 
 ## Measurements
 
