@@ -16,6 +16,7 @@ import app
 import errors
 import guide
 import help_ui
+import help_viewer
 import home_ui
 
 from .test_automation import Fixture
@@ -192,6 +193,23 @@ class HelpUITests(Fixture):
         self.assertIn('Adult-directed speech', viewer.text.get('1.0', 'end'), 'tables are drawn')
         self.assertEqual(self.opened, [])
         self.assertEqual(self.errors, [])
+
+    def test_guide_window_side_menu_looks_like_the_web_guide(self):
+        viewer = self.application.open_guide('pilot-review.md')
+        self.window.update()
+        words = viewer.nav.titles()
+        for page in guide.PAGES:
+            self.assertIn(help_viewer.page_title(page), words, 'every page is listed')
+        self.assertIn('Listen, label and approve', words, 'the sections of the open page are listed under it')
+        viewer.go_to_section('the-review-table')
+        self.window.update()
+        self.assertGreater(viewer.text.yview()[0], 0)
+        self.assertEqual(viewer.nav.active_section, 'the-review-table')
+        viewer.show('glossary.md')
+        self.assertNotIn('Listen, label and approve', viewer.nav.titles(), 'only the open page shows its sections')
+        pager = [target for target in viewer.links.values() if target[0] == 'page']
+        self.assertIn(('page', 'shortcuts.md', None), pager, 'Previous')
+        self.assertIn(('page', 'troubleshooting.md', None), pager, 'Next')
 
     def test_guide_window_search_finds_pages_and_marks_the_words(self):
         viewer = self.application.open_guide()

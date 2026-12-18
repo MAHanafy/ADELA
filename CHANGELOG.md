@@ -1,5 +1,9 @@
 # Change history
 
+## Unreleased
+
+- The user guide window looks like the web guide: a coloured bar with the version, a side menu where the open page is highlighted and its sections are listed below it (choose one to jump there), a line above each section, keys drawn as keys, notes with a coloured edge, and **Previous** and **Next** at the end of each page.
+
 ## Version 3.6.0
 
 Clearer messages and fewer dead ends, after a review of every message in the app. No message asks the user to run a script, and none names an internal file or setting key.
