@@ -272,7 +272,7 @@ class GuideWindow:
             foreground=theme.INK,
             selectbackground=theme.SELECTED,
             selectforeground=theme.INK,
-            width=24,
+            width=32,
         )
         self.pages = list(guide.PAGES)
         for page in self.pages:
