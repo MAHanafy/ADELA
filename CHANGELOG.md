@@ -1,5 +1,16 @@
 # Change history
 
+## Unreleased
+
+Clearer messages and fewer dead ends, after a review of every message in the app. No message asks the user to run a script, and none names an internal file or setting key.
+
+- **Create assignment** is greyed out and reads **Assignment made** once a project has its assignment, and the message says why in plain words.
+- Once a project has an assignment, its settings cannot be changed by mistake: **Save settings and scan blocks** refuses values that no longer match the assignment.
+- If a project's settings no longer match its assignment, coding is paused with a message, instead of every block silently opening to every coder.
+- Opening a folder that is not a Stage 1 project, a damaged settings or label file, wrong threshold values, unreadable ITS files (now listed by name), mismatched file names, a changed TextGrid, a missing transcription model and a missing speech component each say what to do next.
+- Codes are shown as words: OTHER reasons (such as "TV or other media"), block set and mode, batch status, confidentiality and boundary reasons in **Review queues**. The addressee choice reads UNKNOWN, like the other rows.
+- **Compare reviewers** says "Not compared" for spans labelled OTHER, UNKNOWN or Not labelled yet, instead of calling them unsupported.
+
 ## Version 3.5.0
 
 Changes from Dr. Mark VanDam's review of 3.4.3.

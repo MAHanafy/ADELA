@@ -191,11 +191,19 @@ def write_grid(path, duration, intervals):
 def read_grid(path):
     grid = parselmouth.read(str(path))
     if call(grid, 'Get number of tiers') != 3:
-        raise ValueError('Exactly three interval tiers are required: ' + ', '.join(TIERS))
+        raise ValueError(
+            'The TextGrid must have exactly three tiers, in this order: '
+            + ', '.join(TIERS)
+            + '. Undo the tier change in Praat and save again.'
+        )
     tiers = []
     for j, expected in enumerate(TIERS, 1):
         if call(grid, 'Get tier name', j) != expected:
-            raise ValueError('Tier names/order must be ' + ', '.join(TIERS))
+            raise ValueError(
+                'The TextGrid tiers must be named, in this order: '
+                + ', '.join(TIERS)
+                + '. Undo the tier change in Praat and save again.'
+            )
         tiers.append(
             [
                 (
@@ -301,7 +309,7 @@ def prepare(source, output, group='Reference', offset=0.0, length=300.0, its=Non
     source = Path(source).resolve()
     info = audio_info(source)
     if its and Path(its).stem.lower() != source.stem.lower():
-        raise ValueError('ITS and WAV filenames must have matching stems for automatic alignment.')
+        raise ValueError('The ITS file must have the same name as the WAV file, apart from the ending (.its, .wav).')
     if group not in ('NH', 'HA', 'Reference'):
         raise ValueError('Choose NH, HA, or Reference.')
     if not (math.isfinite(offset) and math.isfinite(length) and 0 <= offset < info['duration'] and 0 < length <= 3600):
@@ -587,7 +595,11 @@ def synchronize_tiers(run, expected_hash=None):
     tiers = []
     for j, name in enumerate(TIERS, 1):
         if call(grid, 'Get tier name', j) != name:
-            raise ValueError('Tier names/order must be ' + ', '.join(TIERS))
+            raise ValueError(
+                'The TextGrid tiers must be named, in this order: '
+                + ', '.join(TIERS)
+                + '. Undo the tier change in Praat and save again.'
+            )
         tiers.append(
             [
                 (

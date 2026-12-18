@@ -216,7 +216,7 @@ def compare_runs(left, right, boundary_tolerance=0.05):
                 else:
                     different.append(tier)
         if unknown:
-            issues.append('One or more labels are unknown or unsupported.')
+            issues.append('One or more labels are OTHER, UNKNOWN or not labelled yet, so they are not compared.')
         if not (a['approved'] and b['approved']):
             issues.append('Both sides do not have valid approvals for this span.')
         if not both:

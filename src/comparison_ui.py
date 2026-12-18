@@ -64,7 +64,7 @@ class ComparisonUIMixin:
         self.comparison_metrics = self._comparison_table(
             page,
             ('tier', 'agreement', 'known', 'unknown', 'missing'),
-            ('Tier', 'Agreement', 'Known pairs s', 'Unknown s', 'Missing s'),
+            ('Tier', 'Agreement', 'Compared s', 'Not compared s', 'Missing s'),
             (180, 180, 150, 150, 150),
             height=3,
             expand=False,
@@ -181,7 +181,7 @@ class ComparisonUIMixin:
             )
             metrics = report['metrics']
             notes = (
-                f'Agreement includes known draft labels and excludes unknown or missing values. '
+                f'Agreement includes draft labels. Spans labelled OTHER, UNKNOWN or Not labelled yet, and missing spans, are not compared. '
                 f'Both approved: {metrics["both_approved_seconds"]:.3f} of {metrics["active_union_seconds"]:.3f} active seconds. '
                 'Approvals in the table are first / second. '
             )

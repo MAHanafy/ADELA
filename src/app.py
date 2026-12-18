@@ -718,7 +718,7 @@ class Application(
                     Path(j['source']).name,
                     j['group'],
                     f'{j.get("offset", 0):.1f}',
-                    j.get('status', 'paired' if j.get('its') else 'no ITS'),
+                    ui_text.word(ui_text.BATCH_STATUS, j.get('status', 'paired' if j.get('its') else 'no ITS')),
                     detail,
                 ),
             )

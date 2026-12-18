@@ -123,7 +123,7 @@ def validate(value):
         problems.append('the correction reviewer and supervisor must not also be coders')
     if not problems:
         if value['block_min_targets_fallback'] > value['block_min_targets']:
-            problems.append('block_min_targets_fallback cannot exceed block_min_targets')
+            problems.append('Fallback minimum cannot be larger than the minimum targets per block')
         if value['gs_targets_per_cell'] * GS_CELLS != value['gs_total_targets']:
             problems.append(f'gs_targets_per_cell × {GS_CELLS} must equal gs_total_targets')
         if value['gs_cap_per_family_cell'] > value['gs_targets_per_cell']:
@@ -148,9 +148,14 @@ def load(project):
     try:
         value = json.loads(path.read_text(encoding='utf-8'))
     except FileNotFoundError:
-        raise ValueError(f'No {FILE_NAME} in {project}. Create a Stage 1 project first.') from None
+        raise ValueError(
+            f'{project} is not a Stage 1 project folder. Choose the project folder, or make one with New project.'
+        ) from None
     except ValueError as error:
-        raise ValueError(f'{FILE_NAME} is not valid JSON: {error}') from None
+        raise ValueError(
+            'The settings file of this project is damaged and cannot be read. Ask your supervisor or the person who '
+            f'maintains ADELA. ({FILE_NAME}: {error})'
+        ) from None
     if isinstance(value, dict):
         # Settings added in later versions start at their defaults; the next save writes them out.
         value = {**{k: v for k, v in DEFAULTS.items() if k not in value and k not in ('seed',)}, **value}

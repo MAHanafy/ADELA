@@ -109,7 +109,7 @@ class AssignmentTests(AssignmentCase):
             rows = list(csv.DictReader(f))
         self.assertIn(f"seed={self.settings['seed']}", header)
         self.assertEqual(sum(r['set'] == 'gs' for r in rows), len(gs))
-        with self.assertRaisesRegex(ValueError, 'already exists'):
+        with self.assertRaisesRegex(ValueError, 'already has an assignment'):
             assignment.create(self.project)
 
     def test_same_seed_gives_same_assignment(self):

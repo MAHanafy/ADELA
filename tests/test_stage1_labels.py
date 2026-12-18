@@ -253,6 +253,27 @@ class CodingTabTests(Project):
         self.fill(speaker='FAN', boundary='B2', boundary_reasons=['noise'])
         self.assertEqual(a.coding_message.get(), '')
 
+    def test_existing_assignment_greys_out_create_and_fixes_the_settings(self):
+        a = self.application
+        self.assertEqual(str(a.stage1_assign_button.cget('state')), 'normal')
+        (self.project / 'assignment.json').write_text(
+            json.dumps(dict(settings_sha256='not these settings', assignments={})), encoding='utf-8'
+        )
+        a.stage1_load(self.project)
+        self.tk.update()
+        self.assertEqual(str(a.stage1_assign_button.cget('state')), 'disabled')
+        self.assertEqual(a.stage1_assign_button.cget('text'), 'Assignment made')
+        # Settings that no longer match the assignment pause coding instead of opening every block.
+        a.coding_coder.set('C03')
+        a.coding_refresh()
+        self.assertEqual(len(a.coding_tree.get_children()), 0)
+        self.assertIn('coding is paused', a.coding_status.get())
+        a.coding_create_assignment()
+        self.assertIn('nothing was changed', self.errors[-1])
+        self.assertNotIn('.py', self.errors[-1])
+        a.stage1_scan()
+        self.assertIn('settings are fixed', self.errors[-1])
+
     def test_queue_window_lists_flagged_items(self):
         a = self.application
         self.open_block('GH01')

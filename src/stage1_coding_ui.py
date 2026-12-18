@@ -14,6 +14,23 @@ import ui_text
 import waveform
 
 SHOW = ('To code', 'Started', 'Done', 'All')
+QUEUE_HEADINGS = {
+    'utterance_id': 'Block and target',
+    'boundary_reasons': 'Boundary reasons',
+    'start_s': 'Start s',
+    'end_s': 'End s',
+}
+
+
+def queue_cell(column, value):
+    """A review-queue cell in words: codes such as non_sensitive or truncated_start are shown as text."""
+    if column == 'confidentiality':
+        return ui_text.word(ui_text.CONFIDENTIALITY, value)
+    if column == 'addressee' and value == 'unknown':
+        return labels.UNKNOWN
+    if isinstance(value, list):
+        return ', '.join(v.replace('_', ' ') for v in value)
+    return value
 
 
 class Stage1CodingMixin:
@@ -126,19 +143,25 @@ class Stage1CodingMixin:
             )
             if reason_key:
                 ttk.Label(box, text='OTHER reason').pack(side='left', padx=(12, 4))
+                # The list shows words; the form variable keeps the stored code.
+                code = self.coding_vars[reason_key]
+                shown = tk.StringVar(value=ui_text.word(ui_text.OTHER_REASON, code.get()))
                 c = ttk.Combobox(
                     box,
-                    textvariable=self.coding_vars[reason_key],
-                    values=('',) + labels.OTHER_REASONS,
+                    textvariable=shown,
+                    values=('',) + tuple(ui_text.word(ui_text.OTHER_REASON, r) for r in labels.OTHER_REASONS),
                     state='readonly',
-                    width=18,
+                    width=26,
                 )
+                words = {ui_text.word(ui_text.OTHER_REASON, r): r for r in labels.OTHER_REASONS}
+                c.bind('<<ComboboxSelected>>', lambda e, s=shown, v=code, w=words: v.set(w.get(s.get(), '')))
+                code.trace_add('write', lambda *a, s=shown, v=code: s.set(ui_text.word(ui_text.OTHER_REASON, v.get())))
                 c.pack(side='left')
                 self.coding_widgets.append(c)
 
         radios(0, 'Speaker', 'speaker', labels.SPEAKER, 'speaker_other_reason')
         radios(1, 'Register', 'register', labels.REGISTER, 'register_other_reason')
-        radios(2, 'Addressee', 'addressee', labels.ADDRESSEE)
+        radios(2, 'Addressee', 'addressee', labels.ADDRESSEE, captions={'unknown': 'UNKNOWN'})
         radios(3, 'Boundary', 'boundary', labels.BOUNDARY, captions=ui_text.BOUNDARY)
         row_label(4, 'Boundary reasons', 'boundary_reasons')
         box = ttk.Frame(form)
@@ -288,13 +311,25 @@ class Stage1CodingMixin:
         families = sorted({r['family'] for r in self.stage1_rows})
         self.coding_family_box.configure(values=('All',) + tuple(families))
         self.coding_played = set()
-        self.coding_assignment = None
+        self.coding_assignment, self.coding_load_error = None, ''
         if self.stage1_meta is not None:
             try:
                 self.coding_assignment = assignment.load(self.stage1_project)
             except ValueError as error:
-                self.coding_status.set(str(error))
+                # Coding pauses: without its assignment, coders would otherwise see every block as open.
+                self.coding_load_error = str(error)
+        self.coding_update_assign_button()
         self.coding_refresh()
+
+    def coding_update_assign_button(self):
+        """Create assignment can only succeed once, so it is greyed out once the project has an assignment."""
+        button = getattr(self, 'stage1_assign_button', None)
+        if button is None:
+            return
+        made = self.stage1_project is not None and assignment.made_with(self.stage1_project) is not None
+        button.configure(
+            state='disabled' if made else 'normal', text='Assignment made' if made else 'Create assignment'
+        )
 
     def coding_records(self):
         return labels.current(labels.read(self.stage1_project, self.coding_coder.get()))
@@ -307,6 +342,9 @@ class Stage1CodingMixin:
         self.coding_lock(True)
         self.coding_draw()
         if self.stage1_meta is None or not self.coding_coder.get():
+            return
+        if getattr(self, 'coding_load_error', ''):
+            self.coding_status.set(self.coding_load_error)
             return
         records = self.coding_records()
         by_id = {r['block_id']: r for r in self.stage1_rows}
@@ -343,9 +381,9 @@ class Stage1CodingMixin:
                 values=(
                     row['family'],
                     row['split'],
-                    entry['set'],
+                    ui_text.word(ui_text.SET, entry['set']),
                     row['block_id'],
-                    entry['mode'],
+                    ui_text.word(ui_text.MODE, entry['mode']),
                     len(entry['targets']),
                     f"{n} of {len(entry['targets'])}",
                 ),
@@ -559,22 +597,27 @@ class Stage1CodingMixin:
     def coding_create_assignment(self):
         def action():
             if self.stage1_meta is None:
-                raise ValueError('Open a Stage 1 project with a block index first.')
-            if self.coding_assignment:
                 raise ValueError(
-                    'This project already has an assignment. Use assignment.py --reassign for coder changes.'
+                    'Scan the blocks first: on Supervisor > Stage 1 project, choose Save settings and scan blocks.'
+                )
+            if self.coding_assignment or assignment.made_with(self.stage1_project) is not None:
+                raise ValueError(
+                    'This project already has an assignment, so nothing was changed. An assignment is made only once, '
+                    "so the same targets are never drawn twice. To move a coder's blocks to other coders, ask the "
+                    'person who maintains ADELA.'
                 )
             s = self.stage1_settings
             if not self.show_dialog(
                 messagebox.askyesno,
                 'Create assignment',
                 f"Sample {s['gs_total_targets']} gold-standard targets, a pilot of about {s['pilot_targets']} and a practice set "
-                f"of about {s['practice_targets']} targets with seed {s['seed']}, and assign blocks to {len(s['coders'])} coders "
+                f"of about {s['practice_targets']} targets (random draw number {s['seed']}, recorded so the draw can be repeated), and assign blocks to {len(s['coders'])} coders "
                 f"({s['coders_per_block']} per block)?\n\nThe assignment is made once and recorded with the settings.",
             ):
                 return
             data = assignment.create(self.stage1_project)
             self.coding_assignment = data
+            self.coding_update_assign_button()
             self.coding_refresh()
             notes = ' '.join(data['notes'])
             self.show_info(
@@ -766,12 +809,10 @@ class Stage1CodingMixin:
                 frame.pack(fill='both', expand=True, padx=8)
                 tree = ttk.Treeview(frame, columns=columns, show='headings', height=8)
                 for c in columns:
-                    tree.heading(c, text=c.replace('_', ' '))
+                    tree.heading(c, text=QUEUE_HEADINGS.get(c, c.replace('_', ' ').capitalize()))
                     tree.column(c, width=theme.px(180), anchor='w')
                 for r in rows:
-                    tree.insert(
-                        '', 'end', values=tuple(', '.join(r[c]) if isinstance(r[c], list) else r[c] for c in columns)
-                    )
+                    tree.insert('', 'end', values=tuple(queue_cell(c, r[c]) for c in columns))
                 tree.pack(fill='both', expand=True)
             self.coding_queue_window = window
 

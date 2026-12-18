@@ -143,9 +143,14 @@ def create(project):
     project = Path(project).resolve()
     settings, meta, rows = blocks.load_index(project)
     if (project / FILE_NAME).exists():
-        raise ValueError(f'{FILE_NAME} already exists. Assignments are made once; use --reassign for coder changes.')
+        raise ValueError(
+            'This project already has an assignment. An assignment is made only once, so the same targets are '
+            "never drawn twice. To move a coder's blocks to other coders, ask the person who maintains ADELA."
+        )
     if settings['seed'] is None:
-        raise ValueError('Set a seed in the Stage 1 settings before sampling.')
+        raise ValueError(
+            'This project has no random number for the draw. Make a new project with New project, which sets one.'
+        )
     rng = random.Random(settings['seed'])
     gs_rows = [r for r in rows if r['split'] == 'GS']
     training = [r for r in rows if r['split'] == 'training']
@@ -297,6 +302,17 @@ def write_manifest(project, data, by_id):
         writer.writerows(rows)
 
 
+def made_with(project):
+    """The settings hash an existing assignment was made with, or None when the project has no assignment."""
+    path = Path(project) / FILE_NAME
+    if not path.exists():
+        return None
+    try:
+        return json.loads(path.read_text(encoding='utf-8')).get('settings_sha256', '')
+    except ValueError:
+        return ''
+
+
 def load(project):
     path = Path(project) / FILE_NAME
     if not path.exists():
@@ -305,7 +321,8 @@ def load(project):
     settings = stage1_settings.load(project)
     if data.get('settings_sha256') != stage1_settings.digest(settings):
         raise ValueError(
-            'The Stage 1 settings changed after the assignment was made. Restore them, or start a new project.'
+            'The project settings no longer match the ones used for its assignment, so coding is paused. '
+            'Ask your supervisor: the settings must be put back, or a new project started.'
         )
     return data
 

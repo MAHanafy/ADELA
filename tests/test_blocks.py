@@ -140,7 +140,7 @@ class SettingsTests(unittest.TestCase):
             (dict(gs_targets_per_cell=100), 'must equal gs_total_targets'),
             (dict(pause_refinement=True), 'pause_refinement'),
             (dict(coders_per_block=7), 'cannot exceed the number of coders'),
-            (dict(block_min_targets_fallback=12), 'fallback cannot exceed'),
+            (dict(block_min_targets_fallback=12), 'cannot be larger than the minimum targets'),
             (dict(target_speakers=['FAN', 'FAF']), 'target_speakers'),
             (dict(supervisor='C01'), 'must not also be coders'),
             (dict(surprise=1), 'unknown settings: surprise'),
@@ -319,10 +319,10 @@ class TabTests(Project):
         self.assertEqual(len(a.stage1_tree.get_children()), 10)
         a.stage1_vars['block_min_targets'].set('ten')
         a.stage1_scan()
-        self.assertEqual(self.errors, ['Minimum targets per block must be a whole number.'])
+        self.assertEqual(self.errors, ['Minimum targets per block must be a whole number of at least 1.'])
         a.stage1_vars['block_min_targets'].set('1')
         a.stage1_scan()
-        self.assertIn('fallback cannot exceed', self.errors[-1])
+        self.assertIn('cannot be larger than the minimum targets', self.errors[-1])
         self.assertEqual(stage1_settings.load(self.project), self.settings, 'invalid values are not saved')
 
     def test_nonempty_folder_is_not_a_new_project(self):
