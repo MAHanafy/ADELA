@@ -88,7 +88,7 @@ TIPS = {
     'Apply boundaries to all tiers': 'Move the interval to the typed start and end seconds on all three tiers.',
     'Reload': 'Read the annotations again from the run folder. Unsaved form edits are discarded.',
     'Align to speaker tier': 'Rebuild the valence and arousal intervals from the speaker tier. '
-    'Conflicting labels become unknown, and a backup is kept.',
+    'Conflicting labels are cleared to Not labelled yet, and a backup is kept.',
     'Run folder': 'Open the run folder in File Explorer.',
     'Auto reload saved TextGrid': 'Reload by itself when the TextGrid is saved outside ADELA, for example in Praat.',
     # Transcripts
