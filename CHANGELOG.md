@@ -11,6 +11,11 @@ Clearer messages and fewer dead ends, after a review of every message in the app
 - Codes are shown as words: OTHER reasons (such as "TV or other media"), block set and mode, batch status, confidentiality and boundary reasons in **Review queues**. The addressee choice reads UNKNOWN, like the other rows.
 - **Compare reviewers** says "Not compared" for spans labelled OTHER, UNKNOWN or Not labelled yet, instead of calling them unsupported.
 
+### Help that always opens
+
+- <kbd>F1</kbd>, **Help for this screen** and **Help > User guide** open the guide in a window of ADELA's own, with contents, **Back**, search, pictures and links between pages. It needs no web browser, no internet connection and no local web address, so it cannot show "This site can't be reached".
+- The browser stays available: **Open in web browser** in the guide window and **Help > User guide in web browser**. The address keeps the same port when it is free, so a guide tab works again once ADELA is reopened.
+
 ## Version 3.5.0
 
 Changes from Dr. Mark VanDam's review of 3.4.3.

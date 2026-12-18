@@ -14,6 +14,7 @@ import core
 import errors
 import guide
 import guide_server
+import help_viewer
 import home_ui
 import practice
 import theme
@@ -278,10 +279,29 @@ class HelpUIMixin:
         self.tooltips = attach_tips(self.root)
 
     def open_guide(self, page='README.md', section=None):
+        """Show a page of the user guide in ADELA's own guide window.
+
+        The window needs no web browser, network or server, so help always opens. The browser is an extra
+        (open_guide_in_browser), offered in the window and in the Help menu.
+        """
+
+        def action():
+            window = getattr(self, 'guide_window', None)
+            if window is None or not window.exists():
+                window = self.guide_window = help_viewer.GuideWindow(self.root, self.open_guide_in_browser)
+                attach_tips(window.window, help_viewer.TIPS)
+            window.show(page, section)
+            self.status.set('The user guide is open in its own window.')
+            return window
+
+        return self.guard(action)
+
+    def open_guide_in_browser(self, page='README.md', section=None):
         """Build the guide into the help folder and show a page of it in the default browser.
 
-        The page is served from this computer (http://127.0.0.1), because some browsers download a local
-        .html file instead of showing it. If that fails, the local file opens, and then the online guide.
+        The page is served from this computer (http://127.0.0.1) while ADELA is open, because some browsers
+        download a local .html file instead of showing it. If that fails, the local file opens, and then the
+        online guide.
         """
 
         def action():
@@ -291,10 +311,10 @@ class HelpUIMixin:
             except OSError:
                 target = guide.page_file(self.help_dir, page, section).as_uri()
             if webbrowser.open(target) or webbrowser.open(guide_server.online(page)):
-                self.status.set('The user guide opened in your web browser.')
+                self.status.set('The user guide opened in your web browser. It works while ADELA is open.')
                 return target
             raise ValueError(
-                f'No web browser could open the guide. Open this file yourself: {guide.page_file(self.help_dir, page)} '
+                f'No web browser could open the guide. Use Help > User guide, which opens inside ADELA, '
                 f'or read it online at {guide_server.online(page)}'
             )
 
