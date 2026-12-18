@@ -15,6 +15,7 @@ from pathlib import Path
 from tkinter import font as tkfont
 from tkinter import ttk
 
+import automation
 import guide
 import theme
 
@@ -31,6 +32,8 @@ TIPS = {
 }
 PAGE_OF_HTML = {guide.html_name(page): page for page in guide.PAGES}
 PICTURE_WIDTH = 760  # widest picture, in 1/96 inch
+# The colours of the web guide (guide.STYLE), so both look alike.
+LINE_COLOUR, CODE_GROUND, NOTE_GROUND, MARK = '#d5dce3', '#eef1f4', '#eef5fb', '#fff1a8'
 
 
 def page_title(page):
@@ -116,6 +119,8 @@ class _Renderer(HTMLParser):
             return
         if tag in ('h1', 'h2', 'h3', 'h4', 'h5', 'h6'):
             self.end_block()
+            if tag == 'h2':
+                self.text.insert('end', '\n', ('rule',))  # the line above each section, as in the web guide
             name = tag if tag in ('h1', 'h2', 'h3') else 'h3'
             self.styles.append(name)
             if attrs.get('id'):
@@ -140,8 +145,10 @@ class _Renderer(HTMLParser):
             self.styles.append('bold')
         elif tag == 'em':
             self.styles.append('italic')
-        elif tag in ('code', 'kbd'):
+        elif tag == 'code':
             self.styles.append('code')
+        elif tag == 'kbd':
+            self.styles.append('kbd')
         elif tag == 'pre':
             self.end_block()
             self.styles.append('code')
@@ -229,20 +236,165 @@ class _Renderer(HTMLParser):
             self.text.insert('end', '\n')
 
 
+def _rounded(canvas, x1, y1, x2, y2, radius, **options):
+    """A rectangle with rounded corners, like the highlighted page in the web guide."""
+    r = min(radius, (x2 - x1) / 2, (y2 - y1) / 2)
+    points = (
+        x1 + r,
+        y1,
+        x2 - r,
+        y1,
+        x2,
+        y1,
+        x2,
+        y1 + r,
+        x2,
+        y2 - r,
+        x2,
+        y2,
+        x2 - r,
+        y2,
+        x1 + r,
+        y2,
+        x1,
+        y2,
+        x1,
+        y2 - r,
+        x1,
+        y1 + r,
+        x1,
+        y1,
+    )
+    return canvas.create_polygon(points, smooth=True, **options)
+
+
+class _Nav:
+    """The guide's side menu, drawn like the web guide: pages, the current one highlighted, its sections below."""
+
+    HOVER = '#e6edf3'
+
+    def __init__(self, parent, on_page, on_section):
+        self.on_page, self.on_section = on_page, on_section
+        self.canvas = tk.Canvas(
+            parent, background=theme.GROUND, highlightthickness=0, borderwidth=0, width=theme.px(260)
+        )
+        self.scroll = ttk.Scrollbar(parent, orient='vertical', command=self.canvas.yview)
+        self.canvas.configure(yscrollcommand=self.scroll.set)
+        self.canvas.pack(side='left', fill='y')
+        self.items, self.current, self.sections, self.active_section = [], None, [], None
+        base = tkfont.nametofont('TkTextFont', root=parent)
+        family, size = base.actual('family'), base.actual('size')
+        self.font = tkfont.Font(root=parent, family=family, size=size + 1)
+        self.bold = tkfont.Font(root=parent, family=family, size=size + 1, weight='bold')
+        self.small = tkfont.Font(root=parent, family=family, size=size)
+        self.canvas.bind('<Configure>', lambda event: self.draw())
+        for sequence in ('<MouseWheel>', '<Button-4>', '<Button-5>'):
+            self.canvas.bind(sequence, self.wheel)
+
+    def wheel(self, event):
+        step = -1 if getattr(event, 'num', 0) == 4 or getattr(event, 'delta', 0) > 0 else 1
+        self.canvas.yview_scroll(step, 'units')
+
+    def set(self, pages, current, sections, active=None):
+        self.items, self.current, self.sections, self.active_section = pages, current, sections, active
+        self.draw()
+
+    def _item(self, y, x, text, font, colour, tag, command, selected=False):
+        canvas = self.canvas
+        width = max(canvas.winfo_width(), theme.px(200))
+        right = width - theme.px(8)
+        label = canvas.create_text(
+            x + theme.px(10),
+            y + theme.px(5),
+            text=text,
+            anchor='nw',
+            font=font,
+            fill=colour,
+            width=right - x - theme.px(20),
+            tags=(tag,),
+        )
+        top, bottom = y, canvas.bbox(label)[3] + theme.px(5)
+        fill = theme.ACCENT if selected else theme.GROUND
+        box = _rounded(canvas, x, top, right, bottom, theme.px(6), fill=fill, outline='', tags=(tag,))
+        canvas.tag_lower(box, label)
+        if not selected:
+            canvas.tag_bind(
+                tag,
+                '<Enter>',
+                lambda event: (canvas.itemconfigure(box, fill=self.HOVER), canvas.configure(cursor='hand2')),
+            )
+            canvas.tag_bind(
+                tag,
+                '<Leave>',
+                lambda event: (canvas.itemconfigure(box, fill=theme.GROUND), canvas.configure(cursor='')),
+            )
+        canvas.tag_bind(tag, '<Button-1>', lambda event: command())
+        return bottom
+
+    def draw(self):
+        canvas = self.canvas
+        canvas.delete('all')
+        x, y = theme.px(10), theme.px(12)
+        for number, (page, title) in enumerate(self.items):
+            selected = page == self.current
+            y = self._item(
+                y,
+                x,
+                title,
+                self.bold if selected else self.font,
+                '#ffffff' if selected else theme.INK,
+                f'page{number}',
+                lambda p=page: self.on_page(p),
+                selected,
+            ) + theme.px(2)
+            if selected and self.sections:
+                top = y + theme.px(2)
+                for index, (anchor, heading) in enumerate(self.sections):
+                    active = anchor == self.active_section
+                    y = self._item(
+                        y,
+                        x + theme.px(16),
+                        heading,
+                        self.small,
+                        theme.ACCENT if active else theme.MUTED,
+                        f'section{index}',
+                        lambda a=anchor: self.on_section(a),
+                    )
+                canvas.create_line(x + theme.px(8), top, x + theme.px(8), y, fill=theme.LINE, width=theme.px(2))
+                y += theme.px(8)
+        canvas.configure(scrollregion=(0, 0, canvas.winfo_width(), y + theme.px(12)))
+
+    def titles(self):
+        """The visible words of the menu, for checks."""
+        return [
+            self.canvas.itemcget(item, 'text') for item in self.canvas.find_all() if self.canvas.type(item) == 'text'
+        ]
+
+
 class GuideWindow:
     """One window that shows the guide: contents on the left, the page on the right, search and Back."""
 
     def __init__(self, parent, open_in_browser=None):
         self.parent, self.open_in_browser = parent, open_in_browser
-        self.page, self.history, self.images, self.links = None, [], [], {}
+        self.page, self.history, self.images, self.links, self.page_sections = None, [], [], {}, []
         window = self.window = tk.Toplevel(parent)
         window.title('ADELA user guide')
         window.configure(background=theme.GROUND)
-        window.geometry(f'{theme.px(1080)}x{theme.px(720)}')
+        window.geometry(f'{theme.px(1180)}x{theme.px(760)}')
         window.minsize(theme.px(560), theme.px(360))
 
-        bar = ttk.Frame(window, padding=(theme.px(10), theme.px(8)))
+        # The coloured bar at the top, as in the web guide.
+        bar = tk.Frame(window, background=theme.ACCENT, padx=theme.px(16), pady=theme.px(8))
         bar.pack(fill='x')
+        tk.Label(bar, text='ADELA', background=theme.ACCENT, foreground='#ffffff', font='AnvCardTitle').pack(
+            side='left'
+        )
+        tk.Label(
+            bar,
+            text=f'User guide, version {automation.VERSION}',
+            background=theme.ACCENT,
+            foreground='#ffffff',
+        ).pack(side='left', padx=(theme.px(8), theme.px(16)))
         self.back_button = ttk.Button(bar, text='Back', command=self.back, state='disabled')
         self.back_button.pack(side='left')
         self.query = tk.StringVar(master=window)
@@ -257,51 +409,35 @@ class GuideWindow:
                 side='right', padx=theme.px(6)
             )
 
-        panes = ttk.Panedwindow(window, orient='horizontal')
-        panes.pack(fill='both', expand=True, padx=theme.px(10), pady=(0, theme.px(10)))
-        side = ttk.Frame(panes)
-        ttk.Label(side, text='Contents', style='Muted.TLabel').pack(anchor='w')
-        self.contents = tk.Listbox(
-            side,
-            activestyle='none',
-            exportselection=False,
-            relief='flat',
-            highlightthickness=1,
-            highlightbackground=theme.FIELD_LINE,
-            background=theme.SURFACE,
-            foreground=theme.INK,
-            selectbackground=theme.SELECTED,
-            selectforeground=theme.INK,
-            width=32,
-        )
+        body = tk.Frame(window, background=theme.GROUND)
+        body.pack(fill='both', expand=True)
+        side = tk.Frame(body, background=theme.GROUND)
+        side.pack(side='left', fill='y', padx=(theme.px(8), 0))
         self.pages = list(guide.PAGES)
-        for page in self.pages:
-            self.contents.insert('end', page_title(page))
-        self.contents.pack(fill='both', expand=True)
-        self.contents.bind('<<ListboxSelect>>', self.choose)
-        panes.add(side, weight=0)
+        self.nav = _Nav(side, self.show, self.go_to_section)
 
-        main = ttk.Frame(panes)
+        main = tk.Frame(body, background=theme.LINE, padx=1, pady=1)  # a thin border around the page, like a card
+        main.pack(side='left', fill='both', expand=True, padx=(theme.px(8), theme.px(16)), pady=theme.px(14))
         self.text = tk.Text(
             main,
             wrap='word',
             relief='flat',
-            padx=theme.px(18),
-            pady=theme.px(14),
+            borderwidth=0,
+            padx=theme.px(28),
+            pady=theme.px(20),
             background=theme.SURFACE,
             foreground=theme.INK,
             font='TkTextFont',
             cursor='arrow',
-            highlightthickness=1,
-            highlightbackground=theme.FIELD_LINE,
-            spacing1=1,
-            spacing3=1,
+            highlightthickness=0,
+            spacing1=2,
+            spacing2=2,
+            spacing3=2,
         )
         scroll = ttk.Scrollbar(main, orient='vertical', command=self.text.yview)
         self.text.configure(yscrollcommand=scroll.set)
         scroll.pack(side='right', fill='y')
         self.text.pack(side='left', fill='both', expand=True)
-        panes.add(main, weight=1)
         self.style_tags()
         # Read-only, but text can still be selected and copied.
         self.text.bind(
@@ -319,18 +455,28 @@ class GuideWindow:
         size = base.actual('size')
         family = base.actual('family')
         text = self.text
-        text.tag_configure('h1', font=(family, size + 8, 'bold'), spacing3=theme.px(6))
-        text.tag_configure('h2', font=(family, size + 4, 'bold'), spacing1=theme.px(8), spacing3=theme.px(4))
-        text.tag_configure('h3', font=(family, size + 2, 'bold'), spacing1=theme.px(4))
+        text.tag_configure('h1', font=(family, size + 10, 'bold'), spacing3=theme.px(8))
+        text.tag_configure('h2', font=(family, size + 5, 'bold'), spacing1=theme.px(10), spacing3=theme.px(4))
+        text.tag_configure('h3', font=(family, size + 3, 'bold'), spacing1=theme.px(6))
+        text.tag_configure('rule', font=(family, 1), background=LINE_COLOUR, spacing1=0, spacing2=0, spacing3=0)
         text.tag_configure('bold', font=(family, size, 'bold'))
         text.tag_configure('italic', font=(family, size, 'italic'))
-        text.tag_configure('code', font=('Consolas', size), background=theme.GROUND)
-        text.tag_configure('quote', lmargin1=theme.px(16), lmargin2=theme.px(16), foreground=theme.MUTED)
+        text.tag_configure('code', font=('Consolas', size), background=CODE_GROUND)
+        text.tag_configure('kbd', font=('Consolas', size), background='#fafbfc', relief='raised', borderwidth=1)
+        text.tag_configure(
+            'quote',
+            lmargin1=theme.px(16),
+            lmargin2=theme.px(16),
+            background=NOTE_GROUND,
+            lmargincolor=theme.ACCENT,
+        )
+        text.tag_configure('pager', font=(family, size + 1, 'bold'), spacing1=theme.px(10), justify='left')
+        text.tag_configure('pager-next', justify='right')
         text.tag_configure('muted', foreground=theme.MUTED)
         for level in (1, 2, 3):
             text.tag_configure(f'indent{level}', lmargin1=theme.px(14 * level), lmargin2=theme.px(14 * level + 14))
         text.tag_configure('link', foreground=theme.ACCENT, underline=True)
-        text.tag_configure('found', background='#fff2a8')
+        text.tag_configure('found', background=MARK)
         text.tag_configure('result', lmargin1=theme.px(14), lmargin2=theme.px(14))
         text.tag_raise('link')
         text.tag_bind('link', '<Enter>', lambda event: text.configure(cursor='hand2'))
@@ -387,11 +533,7 @@ class GuideWindow:
         self.page = page
         self.window.update_idletasks()
         self.render(page)
-        if page in self.pages:
-            index = self.pages.index(page)
-            self.contents.selection_clear(0, 'end')
-            self.contents.selection_set(index)
-            self.contents.see(index)
+        self.nav.set([(p, page_title(p)) for p in self.pages], page, self.page_sections, section)
         self.window.title(f'{page_title(page)} - ADELA user guide')
         self.go_to(section)
         self.back_button.configure(state='normal' if self.history else 'disabled')
@@ -407,9 +549,29 @@ class GuideWindow:
         for mark in [m for m in text.mark_names() if m.startswith('section-')]:
             text.mark_unset(mark)
         text.delete('1.0', 'end')
+        body = guide.render(guide.source_path(page).read_text(encoding='utf-8'))
+        self.page_sections = guide._contents(body)
         renderer = _Renderer(self, page)
-        renderer.feed(guide.render(guide.source_path(page).read_text(encoding='utf-8')))
+        renderer.feed(body)
         renderer.close()
+        self.pager(page)
+
+    def pager(self, page):
+        """Previous and Next at the end of the page, as in the web guide."""
+        index = self.pages.index(page)
+        text = self.text
+        text.insert('end', '\n', ('rule',))
+        for step, label, extra in ((-1, '\u2190 Previous: ', ()), (1, 'Next: ', ('pager-next',))):
+            other = index + step
+            if 0 <= other < len(self.pages):
+                name = f'link{len(self.links)}'
+                self.links[name] = ('page', self.pages[other], None)
+                text.tag_bind(name, '<Button-1>', lambda event, n=name: self.follow(n))
+                words = label + page_title(self.pages[other]) + (' \u2192' if step > 0 else '')
+                text.insert('end', '\n' + words, ('pager', 'link', name) + extra)
+        text.insert(
+            'end', '\n\nThis guide is stored on your computer and works without an internet connection.\n', ('muted',)
+        )
 
     def go_to(self, section):
         mark = f'section-{section}' if section else None
@@ -425,10 +587,10 @@ class GuideWindow:
         if self.history:
             self.show(self.history.pop(), remember=False)
 
-    def choose(self, event=None):
-        chosen = self.contents.curselection()
-        if chosen and self.pages[chosen[0]] != self.page:
-            self.show(self.pages[chosen[0]])
+    def go_to_section(self, section):
+        """A section chosen in the side menu: scroll to it and mark it there."""
+        self.go_to(section)
+        self.nav.set(self.nav.items, self.page, self.page_sections, section)
 
     def find(self):
         """List the pages that mention the search words; choosing one opens it with the words marked."""
@@ -453,7 +615,7 @@ class GuideWindow:
             text.tag_bind(name, '<Button-1>', lambda event, p=page: self.show_found(p, query))
             text.insert('end', '\n' + page_title(page) + '\n', ('link', name, 'bold'))
             text.insert('end', '\u2026' + snippet + '\u2026\n', ('result', 'muted'))
-        self.contents.selection_clear(0, 'end')
+        self.nav.set([(p, page_title(p)) for p in self.pages], None, [])
         self.back_button.configure(state='normal' if self.history else 'disabled')
         return results
 
