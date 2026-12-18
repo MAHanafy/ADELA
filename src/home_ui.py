@@ -239,6 +239,7 @@ class HomeUIMixin:
         helpmenu = tk.Menu(menu, tearoff=False)
         helpmenu.add_command(label='Help for this screen', accelerator='F1', command=self.show_screen_help)
         helpmenu.add_command(label='User guide', command=self.open_guide)
+        helpmenu.add_command(label='User guide online', command=self.open_online_guide)
         helpmenu.add_command(label='Getting started', command=lambda: self.open_guide('getting-started.md'))
         helpmenu.add_command(label='Keyboard shortcuts', command=self.show_shortcuts)
         helpmenu.add_command(label='Glossary', command=lambda: self.open_guide('glossary.md'))

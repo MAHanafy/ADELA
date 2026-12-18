@@ -89,6 +89,28 @@ class PipelineTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             core.approve(self.run, 1, 'rater')
 
+    def test_unknown_judgement_is_approved_exported_and_counted(self):
+        rows = self.label()
+        rows[1].update(speaker_speech='MAN-UNKNOWN', valence='UNKNOWN', arousal='+1')
+        rows[2].update(speaker_speech='OTHER', valence='0', arousal='-1')
+        core.write_grid(self.run / 'annotations.TextGrid', 2, rows)
+        core.approve(self.run, 1, 'rater')
+        core.approve(self.run, 2, 'rater')
+        dest = core.export(self.run)
+        with (dest / 'manifest.csv').open(encoding='utf-8-sig') as f:
+            manifest = list(csv.DictReader(f))
+        self.assertEqual([m['needs_expert'] for m in manifest], ['True', 'False'])
+        self.assertIn('unknown_high', manifest[0]['clip_path'])
+        self.assertIn('OTHER', manifest[1]['clip_path'])
+        with (dest / 'unknown_share.csv').open(encoding='utf-8-sig') as f:
+            share = {r['label']: r for r in csv.DictReader(f)}
+        self.assertEqual(
+            (share['any']['approved'], share['any']['unknown'], share['any']['unknown_share']), ('2', '1', '0.5')
+        )
+        self.assertEqual(
+            (share['listener']['unknown'], share['valence']['unknown'], share['speaker']['unknown']), ('1', '1', '0')
+        )
+
     def test_tier_boundary_mismatch_rejected(self):
         self.label()
         p = self.run / 'annotations.TextGrid'

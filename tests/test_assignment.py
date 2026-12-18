@@ -45,7 +45,7 @@ class KappaTests(unittest.TestCase):
 
     def test_majority_needs_two_votes_and_a_unique_winner(self):
         self.assertEqual(agreement.majority(['CDS', 'CDS', 'ADS']), 'CDS')
-        self.assertIsNone(agreement.majority(['CDS', 'ADS', 'JUNK']))
+        self.assertIsNone(agreement.majority(['CDS', 'ADS', 'OTHER']))
         self.assertEqual(agreement.majority([None, 'child', 'child']), 'child')
         self.assertIsNone(agreement.majority(['child', 'adult']))
 
@@ -150,7 +150,7 @@ class AgreementTests(AssignmentCase):
             plans[n] = [
                 dict(register='CDS'),
                 dict(register='ADS'),
-                dict(register='JUNK', register_junk_reason='tv_media'),
+                dict(register='OTHER', register_other_reason='tv_media'),
             ]
         for n, changes in plans.items():
             for coder, change in zip(unit['coders'], changes):

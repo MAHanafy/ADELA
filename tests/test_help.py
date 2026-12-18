@@ -10,6 +10,7 @@ from pathlib import Path
 from tkinter import ttk
 from unittest.mock import patch
 from urllib.parse import unquote, urlparse
+from urllib.request import urlopen
 
 import app
 import errors
@@ -160,11 +161,26 @@ class HelpUITests(Fixture):
         a.show_page(a.guided_tab)
         self.assertTrue(self.window.bind('<F1>'))
         a.show_screen_help()
-        jump = self.opened_file()
-        self.assertEqual(jump.name, 'open.html')
-        self.assertIn('pilot-review.html#listen-label-and-approve', jump.read_text(encoding='utf-8'))
+        self.assertTrue(self.opened[-1].startswith('http://127.0.0.1:'), 'served, not a local file to download')
+        self.assertTrue(self.opened[-1].endswith('/guide/pilot-review.html#listen-label-and-approve'))
         a.help_link.invoke()
-        self.assertEqual(self.opened_file().name, 'open.html')
+        self.assertTrue(self.opened[-1].endswith('pilot-review.html#listen-label-and-approve'))
+        self.assertEqual(self.errors, [])
+
+    def test_guide_is_served_as_a_web_page_from_this_computer_only(self):
+        self.application.open_guide('getting-started.md')
+        url = self.opened[-1]
+        self.assertEqual(urlparse(url).hostname, '127.0.0.1')
+        with urlopen(url, timeout=5) as response:
+            self.assertEqual(response.headers.get_content_type(), 'text/html')
+            self.assertIn(b'Getting started', response.read())
+        self.assertEqual(self.errors, [])
+
+    def test_online_guide_is_the_fallback(self):
+        with patch.object(help_ui.guide_server, 'address', side_effect=OSError('no port')):
+            with patch.object(help_ui.webbrowser, 'open', side_effect=[False, True]) as opened:
+                self.application.open_guide('glossary.md')
+        self.assertTrue(opened.call_args_list[-1].args[0].startswith('https://github.com/MAHanafy/ADELA/'))
         self.assertEqual(self.errors, [])
 
     def test_a_browser_that_does_not_open_is_explained(self):

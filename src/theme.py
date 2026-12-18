@@ -203,6 +203,7 @@ def apply(root, size=DEFAULT_SIZE):
     style.configure('Heading.TLabel', font='AnvHeading')
     style.configure('Muted.TLabel', foreground=MUTED)
     style.configure('Strong.TLabel', font='AnvBold')
+    style.configure('Callout.TLabel', background=SELECTED, foreground=INK, font='AnvBold', padding=(px(8), px(5)))
     style.configure('Card.TFrame', background=SURFACE, bordercolor=LINE, relief='solid', borderwidth=1)
     style.configure('CardBody.TFrame', background=SURFACE, borderwidth=0)
     style.configure('Card.TLabel', background=SURFACE, foreground=INK)

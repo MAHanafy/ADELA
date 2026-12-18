@@ -18,6 +18,15 @@ class WordsTests(unittest.TestCase):
         self.assertEqual(ui_text.show('speaker', 'FAN-CDS'), 'FAN to child')
         self.assertEqual(ui_text.show('speaker', 'odd'), 'odd')
 
+    def test_choices_include_unknown_and_other_but_not_placeholders(self):
+        speaker = dict(ui_text.choices('speaker'))
+        self.assertIn('UNKNOWN', speaker)
+        self.assertIn('OTHER', speaker)
+        self.assertNotIn('?', speaker)
+        self.assertNotIn('FAN-?', speaker)
+        self.assertEqual(dict(ui_text.choices('valence'))['UNKNOWN'], 'UNKNOWN')
+        self.assertEqual(ui_text.show('valence', '?'), 'Not labelled yet')
+
     def test_suggestion_sentence_has_no_internal_codes(self):
         text = ui_text.suggestion_text(
             dict(
@@ -38,7 +47,7 @@ class WordsTests(unittest.TestCase):
         text = ui_text.suggestion_text(
             dict(proposed_speaker_speech='FAN-?', reason='conflicting CDS/ADS evidence', evidence=[])
         )
-        self.assertIn('FAN, listener unknown', text)
+        self.assertIn('FAN, listener not determined', text)
         self.assertIn('nearby turns that disagree', text)
         self.assertIn(
             'No automatic suggestion', ui_text.suggestion_text(dict(reason='Boundaries changed', evidence=[]))

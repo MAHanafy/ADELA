@@ -30,17 +30,34 @@ class SchemeTests(unittest.TestCase):
             labels.problems(complete(addressee=''), 'GS'), ['addressee (required for gold-standard blocks)']
         )
         self.assertEqual(labels.problems(complete(addressee=''), 'training'), [])
-        self.assertEqual(labels.problems(complete(speaker='JUNK'), 'training'), ['speaker junk reason'])
-        self.assertEqual(labels.problems(complete(register='JUNK', register_junk_reason='tv_media'), 'training'), [])
+        self.assertEqual(labels.problems(complete(speaker='OTHER'), 'training'), ['speaker OTHER reason'])
+        self.assertEqual(labels.problems(complete(register='OTHER', register_other_reason='tv_media'), 'training'), [])
         self.assertEqual(labels.problems(complete(boundary='B1'), 'training'), ['a boundary reason for B1'])
         self.assertEqual(
             labels.problems(complete(boundary='B2', boundary_reasons=['noise', 'oops']), 'training'),
             ['boundary reasons'],
         )
 
+    def test_unknown_is_a_valid_judgement_and_old_labels_are_read_as_new(self):
+        self.assertEqual(
+            labels.problems(complete(speaker='UNKNOWN', register='UNKNOWN', addressee='unknown'), 'GS'), []
+        )
+        self.assertNotIn('JUNK', labels.SPEAKER + labels.REGISTER)
+        old = labels.normalize(
+            dict(speaker='JUNK', speaker_junk_reason='tv_media', register='CDS', addressee='unclear')
+        )
+        self.assertEqual(
+            (old['speaker'], old['speaker_other_reason'], old['addressee']), ('OTHER', 'tv_media', 'unknown')
+        )
+        self.assertNotIn('speaker_junk_reason', old)
+        share = labels.unknown_share(
+            [complete(), complete(register='UNKNOWN'), complete(addressee='unknown'), complete()]
+        )
+        self.assertEqual((share['unknown_any'], share['unknown_any_share'], share['unknown_register']), (2, 0.5, 1))
+
     def test_clean_and_three_code_view(self):
-        value = labels.clean(complete(speaker_junk_reason='tv_media', boundary_reasons=['noise'], notes='  ok '))
-        self.assertEqual((value['speaker_junk_reason'], value['boundary_reasons'], value['notes']), ('', [], 'ok'))
+        value = labels.clean(complete(speaker_other_reason='tv_media', boundary_reasons=['noise'], notes='  ok '))
+        self.assertEqual((value['speaker_other_reason'], value['boundary_reasons'], value['notes']), ('', [], 'ok'))
         self.assertEqual([labels.three_code(b) for b in labels.BOUNDARY], ['B0', 'B1', 'B2', 'B2'])
 
 
@@ -189,6 +206,37 @@ class CodingTabTests(Project):
         a.coding_refresh()
         self.assertEqual(len(a.coding_tree.get_children()), 1)
 
+    def test_next_step_says_how_to_unlock_the_form(self):
+        a = self.application
+        a.coding_coder.set('')
+        a.coding_refresh()
+        self.assertIn('coder ID', a.coding_step.get())
+        self.open_block('GH01')
+        self.assertIn('press Play whole block', a.coding_step.get())
+        self.assertEqual(str(a.coding_block_button.cget('style')), 'Accent.TButton', 'the button to press stands out')
+        a.coding_play_block()
+        self.assertIn('Labels unlocked', a.coding_step.get())
+        self.assertEqual(str(a.coding_block_button.cget('style')), 'TButton')
+
+    def test_unknown_goes_to_the_expert_queue(self):
+        a = self.application
+        self.open_block('GH01')
+        a.coding_play_block()
+        self.fill(speaker='UNKNOWN', register='UNKNOWN')
+        a.coding_submit()
+        self.assertEqual(a.coding_message.get(), '')
+        self.assertEqual(len(labels.unknown_queue(self.project, a.stage1_settings)), 1)
+        a.coding_queues()
+        self.tk.update()
+        trees = [
+            w
+            for frame in a.coding_queue_window.winfo_children()
+            for w in frame.winfo_children()
+            if isinstance(w, ttk.Treeview)
+        ]
+        self.assertEqual(len(trees[2].get_children()), 1)
+        a.coding_queue_window.destroy()
+
     def test_incomplete_form_is_marked_in_place(self):
         a = self.application
         self.open_block('GH01')
@@ -219,7 +267,7 @@ class CodingTabTests(Project):
             for w in frame.winfo_children()
             if isinstance(w, ttk.Treeview)
         ]
-        self.assertEqual([len(t.get_children()) for t in trees], [1, 1])
+        self.assertEqual([len(t.get_children()) for t in trees], [1, 1, 0])
         a.coding_queue_window.destroy()
 
 

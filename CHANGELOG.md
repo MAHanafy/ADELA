@@ -1,5 +1,19 @@
 # Change history
 
+## Version 3.5.0
+
+Changes from Dr. Mark VanDam's review of 3.4.3.
+
+One neutral set of labels on every screen. Stage 1 coding uses **OTHER** in place of JUNK: for speaker it means neither FAN nor MAN, and for register neither CDS nor ADS. Both the Stage 1 tab and the Review tab offer **UNKNOWN**. Label files written by earlier versions are read with JUNK as OTHER and the addressee "unclear" as "unknown".
+
+UNKNOWN is a valid judgement. On the Review tab a candidate labelled UNKNOWN can be approved and exported; "not labelled yet" still blocks approval. Exports put UNKNOWN items in their own folders, mark them `needs_expert` in `manifest.csv`, and write `unknown_share.csv` with the count and share of UNKNOWN judgements for the Method section. The Review progress line shows the share. In Stage 1, **Review queues** lists every UNKNOWN for the expert, and the agreement report gives the share of UNKNOWN votes and the utterances that need an expert. A gold-standard item needs a majority that is not UNKNOWN.
+
+The Stage 1 coding form says how to unlock it. A highlighted line above the form names the next step (choose a coder ID, select a block, press **Play whole block**, select a target), and **Play whole block** is highlighted until it is pressed.
+
+Drag boundaries on the waveform. On **Guided review** and **Table and Praat**, drag the start or end edge of the target; the Start and End boxes follow, and the change is applied when you let go. Typing seconds still works.
+
+The user guide opens in any browser. Help, F1, **User guide** and **Getting started** now show the guide from this computer at a `http://127.0.0.1` address, because some browsers downloaded the local page instead of showing it. **Help > User guide online** opens the same guide on GitHub.
+
 ## Version 3.4.4
 
 ADELA can be cited. The README has a **How to cite** section with the reference in APA style and BibTeX, and badges for the license, the latest release and the installer build. Each release is archived on Zenodo with a DOI. The application itself is unchanged.

@@ -87,3 +87,7 @@ If ADELA shows "Unexpected problem", the details are saved to the error log. Cho
 **Can I use a screen reader?** Not yet. The toolkit ADELA is built with does not expose its controls to screen readers. Everything can be done from the keyboard; see [Keyboard shortcuts](shortcuts.md).
 
 **Where is my work saved?** See [Privacy and file locations](privacy-and-files.md).
+
+## The user guide does not open, or the browser downloads a file
+
+ADELA shows the guide from this computer at an address that starts with `http://127.0.0.1`. Nothing is sent over the internet. If your browser still does not show it, choose **Help > User guide online** to read the same guide on GitHub.

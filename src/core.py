@@ -21,6 +21,15 @@ from parselmouth.praat import call
 
 TIERS = ('speaker_speech', 'valence', 'arousal')
 SPEAKERS = ('FAN-CDS', 'FAN-ADS', 'MAN-CDS', 'MAN-ADS')
+# A reviewer's judgement. '?' (and 'FAN-?', 'MAN-?') only means "not labelled yet" and blocks approval;
+# UNKNOWN is a deliberate answer that can be approved and goes to expert review. OTHER is neither FAN nor MAN.
+UNKNOWN = 'UNKNOWN'
+OTHER = 'OTHER'
+JUDGED = {
+    'speaker_speech': SPEAKERS + ('FAN-UNKNOWN', 'MAN-UNKNOWN', OTHER, UNKNOWN),
+    'valence': ('+1', '0', '-1', UNKNOWN),
+    'arousal': ('+1', '-1', UNKNOWN),
+}
 
 
 def now():
@@ -217,17 +226,39 @@ def signature(row):
 
 
 def valid(row):
-    return row['speaker_speech'] in SPEAKERS and row['valence'] in ('+1', '0', '-1') and row['arousal'] in ('+1', '-1')
+    return all(row[tier] in JUDGED[tier] for tier in JUDGED)
+
+
+def is_unknown(row):
+    """True when any judgement on the row is UNKNOWN (speaker, listener, valence or arousal)."""
+    return any(row[tier] == UNKNOWN or row[tier].endswith('-' + UNKNOWN) for tier in JUDGED)
+
+
+UNKNOWN_FIELDS = ('label', 'approved', 'unknown', 'unknown_share')
+
+
+def unknown_share(rows):
+    """How many approved intervals carry an UNKNOWN judgement, per label and overall, for the Method section."""
+    rows = list(rows)
+    n = len(rows)
+    counts = [
+        ('speaker', sum(r['speaker_speech'] == UNKNOWN for r in rows)),
+        ('listener', sum(r['speaker_speech'].endswith('-' + UNKNOWN) for r in rows)),
+        ('valence', sum(r['valence'] == UNKNOWN for r in rows)),
+        ('arousal', sum(r['arousal'] == UNKNOWN for r in rows)),
+        ('any', sum(is_unknown(r) for r in rows)),
+    ]
+    return [dict(label=k, approved=n, unknown=v, unknown_share=round(v / n, 4) if n else 0.0) for k, v in counts]
 
 
 def missing_labels(row):
     """Name the labels that still block approval, in form order."""
     missing = []
-    if row['speaker_speech'] not in SPEAKERS:
+    if row['speaker_speech'] not in JUDGED['speaker_speech']:
         missing.append('speaker and listener')
-    if row['valence'] not in ('+1', '0', '-1'):
+    if row['valence'] not in JUDGED['valence']:
         missing.append('valence')
-    if row['arousal'] not in ('+1', '-1'):
+    if row['arousal'] not in JUDGED['arousal']:
         missing.append('arousal')
     return missing
 
@@ -402,9 +433,10 @@ def _write_export(run, dest, meta, rows, reviews, selected):
     manifest, counts = [], {}
     for i, row in selected:
         speaker, valence, arousal = (row[t] for t in TIERS)
-        category = ('positive' if valence == '+1' else 'negative' if valence == '-1' else 'neutral') + (
-            '_high' if arousal == '+1' else '_low'
-        )
+        category = {'+1': 'positive', '-1': 'negative', '0': 'neutral'}.get(valence, 'unknown') + {
+            '+1': '_high',
+            '-1': '_low',
+        }.get(arousal, '_unknown')
         folder = dest / meta['group'] / speaker / category
         folder.mkdir(parents=True, exist_ok=True)
         clip = folder / f'interval_{i + 1:05d}.wav'
@@ -424,6 +456,7 @@ def _write_export(run, dest, meta, rows, reviews, selected):
                 reviewer=review['reviewer'],
                 approved_utc=review['approved_utc'],
                 clip_path=str(clip.relative_to(dest)),
+                needs_expert=is_unknown(row),
             )
         )
         counts[(speaker, valence, arousal)] = counts.get((speaker, valence, arousal), 0) + 1
@@ -435,6 +468,7 @@ def _write_export(run, dest, meta, rows, reviews, selected):
         for s, v, a in itertools.product(SPEAKERS, ('+1', '-1', '0'), ('+1', '-1'))
     ]
     write_csv(dest / 'coverage.csv', coverage, ['speaker_speech', 'valence', 'arousal', 'non_neutral_valence', 'count'])
+    write_csv(dest / 'unknown_share.csv', unknown_share([row for _, row in selected]), list(UNKNOWN_FIELDS))
     measured = features(run / 'excerpt.wav', [row for _, row in selected])
     for measurement, (i, _) in zip(measured, selected):
         measurement['interval'] = i + 1

@@ -44,10 +44,10 @@ The **Review** tab has three pages. **Guided review** shows one candidate at a t
 1. Choose **Play interval** to hear the candidate, or **Play context** (<kbd>F5</kbd>) to hear one second before and after as well. **Loop interval** repeats it; **Speed** slows it to 0.85 or 0.75 without changing the pitch. <kbd>Esc</kbd> stops.
 2. Read the sentence under the waveform. It says what ADELA suggests and which turns the suggestion rests on.
 3. Choose a **Speaker and listener**, a **Valence** and an **Arousal**. The chosen button in each group is tinted, bold and ticked. You can also use the arrow keys and <kbd>Space</kbd>.
-4. If the boundaries are wrong, type new **Start seconds** and **End seconds** and choose **Apply boundaries**, or edit the candidate in Praat.
+4. If the boundaries are wrong, drag the start or end edge of the target on the waveform. The pointer becomes a double arrow over an edge, and the change is applied when you let go. You can also type new **Start seconds** and **End seconds** and choose **Apply boundaries**, or edit the candidate in Praat.
 5. Enter your **Reviewer ID** at the bottom, then choose **Approve and next** (<kbd>Ctrl</kbd>+<kbd>Enter</kbd>).
 
-If something is missing, ADELA names it beside the button and outlines it in red. Unknown labels cannot be approved.
+If something is missing, ADELA names it beside the button and outlines it in red. A label that is **Not labelled yet** cannot be approved. **UNKNOWN** is different: it is a valid judgement for when you cannot decide, it can be approved, and it is sent for expert review. The progress line shows how many approved candidates have an UNKNOWN judgement.
 
 Other controls:
 
@@ -81,13 +81,18 @@ Every screen shows labels in words; the TextGrid and the exports keep the codes:
 | Label | Codes | Meaning |
 | --- | --- | --- |
 | Speaker and listener | `FAN-CDS`, `FAN-ADS`, `MAN-CDS`, `MAN-ADS` | Adult speaker class, and whether the speech is addressed to the child or to an adult |
+| Speaker and listener | `FAN-UNKNOWN`, `MAN-UNKNOWN` | The speaker is known, the listener is UNKNOWN |
+| Speaker and listener | `OTHER` | OTHER: neither FAN nor MAN |
 | Valence | `+1`, `0`, `-1` | Positive, neutral or negative |
 | Arousal | `+1`, `-1` | High or low |
-| Unknown | `?`, `FAN-?`, `MAN-?` | Still needs a decision |
+| Any label | `UNKNOWN` | The reviewer cannot decide. It can be approved and goes to expert review |
+| Not labelled yet | `?`, `FAN-?`, `MAN-?` | Still needs a decision, so it cannot be approved |
+
+Exports keep UNKNOWN items in their own `UNKNOWN` folders, mark them `needs_expert` in `manifest.csv`, and count them in `unknown_share.csv` for the Method section.
 
 Apply your study's coding protocol when you choose labels. FAN and MAN are speaker classes from the LENA metadata, not known people.
 
-**Apply boundaries to all tiers** moves the interval to the typed times on all three tiers. Boundaries shared with a neighbor move together. If a change is refused, the message says why: a start after the end, a time outside the excerpt, or a move that would remove a neighboring interval.
+**Apply boundaries to all tiers** moves the interval to the typed times on all three tiers. Dragging an edge on the waveform does the same. A dragged edge stops before it would remove a neighbouring interval, and the outer edges of the excerpt do not move. Boundaries shared with a neighbor move together. If a change is refused, the message says why: a start after the end, a time outside the excerpt, or a move that would remove a neighboring interval.
 
 An approval belongs to the exact boundaries and labels you reviewed. Changing them removes the approval.
 
