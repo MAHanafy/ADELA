@@ -8,6 +8,7 @@ with the app. If it cannot start, the guide opens as local files, and the online
 
 import functools
 import http.server
+import socket
 import threading
 from pathlib import Path
 from urllib.parse import quote
@@ -18,6 +19,17 @@ PORT = 51735
 
 _servers = {}
 _lock = threading.Lock()
+
+
+class _Server(http.server.ThreadingHTTPServer):
+    # Never share a port. Python's HTTP server asks for SO_REUSEADDR, which on Windows lets a second server
+    # bind a port that is already in use; the old server would then answer with another folder's pages.
+    allow_reuse_address = False
+
+    def server_bind(self):
+        if hasattr(socket, 'SO_EXCLUSIVEADDRUSE'):  # Windows only
+            self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+        super().server_bind()
 
 
 class _Quiet(http.server.SimpleHTTPRequestHandler):
@@ -37,9 +49,9 @@ def start(folder):
         if server is None:
             handler = functools.partial(_Quiet, directory=folder)
             try:
-                server = http.server.ThreadingHTTPServer(('127.0.0.1', PORT), handler)
+                server = _Server(('127.0.0.1', PORT), handler)
             except OSError:  # taken, for example by a second ADELA window
-                server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), handler)
+                server = _Server(('127.0.0.1', 0), handler)
             server.daemon_threads = True
             threading.Thread(target=server.serve_forever, name='guide-server', daemon=True).start()
             _servers[folder] = server
