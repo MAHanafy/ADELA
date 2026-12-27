@@ -1,5 +1,9 @@
 # Change history
 
+## Version 3.6.2
+
+First release archived on Zenodo, which gives ADELA a DOI. The citation files now include Mohamed Hanafy's ORCID. The application itself is unchanged.
+
 ## Version 3.6.1
 
 - The user guide window looks like the web guide: a coloured bar with the version, a side menu where the open page is highlighted and its sections are listed below it (choose one to jump there), a line above each section, keys drawn as keys, notes with a coloured edge, and **Previous** and **Next** at the end of each page.
