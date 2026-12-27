@@ -1,6 +1,7 @@
 # ADELA
 
 [![License: PolyForm Noncommercial 1.0.0](https://img.shields.io/badge/license-PolyForm%20Noncommercial%201.0.0-blue)](LICENSE.md)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25700801.svg)](https://doi.org/10.5281/zenodo.25700801)
 [![Latest release](https://img.shields.io/github/v/release/MAHanafy/ADELA)](https://github.com/MAHanafy/ADELA/releases/latest)
 [![Installer build](https://github.com/MAHanafy/ADELA/actions/workflows/installer.yml/badge.svg?branch=main)](https://github.com/MAHanafy/ADELA/actions/workflows/installer.yml)
 
@@ -56,7 +57,7 @@ ADELA keeps its settings and logs under `%LOCALAPPDATA%\ANVUREL`. The installer 
 
 If you use ADELA in your research, please cite the version you used:
 
-> Hanafy, M., Kondaurova, M., Popa, D., & VanDam, M. (2026). *ADELA: Adult-Directed and child-directed Emotion Labeling Assistant* (Version 3.6.2) [Computer software]. https://github.com/MAHanafy/ADELA
+> Hanafy, M., Kondaurova, M., Popa, D., & VanDam, M. (2026). *ADELA: Adult-Directed and child-directed Emotion Labeling Assistant* (Version 3.6.2) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.25700801
 
 ```bibtex
 @software{hanafy_adela,
@@ -64,11 +65,13 @@ If you use ADELA in your research, please cite the version you used:
   title   = {{ADELA}: Adult-Directed and child-directed Emotion Labeling Assistant},
   version = {3.6.2},
   year    = {2026},
+  publisher = {Zenodo},
+  doi     = {10.5281/zenodo.25700801},
   url     = {https://github.com/MAHanafy/ADELA}
 }
 ```
 
-GitHub's **Cite this repository** button, in the right-hand column of the repository page, gives the same reference in APA and BibTeX from [CITATION.cff](CITATION.cff). Each release is also archived on [Zenodo](https://zenodo.org), which gives it a DOI; once the first archived release has its DOI, it is added to the reference above.
+GitHub's **Cite this repository** button, in the right-hand column of the repository page, gives the same reference in APA and BibTeX from [CITATION.cff](CITATION.cff). Each release is also archived on [Zenodo](https://doi.org/10.5281/zenodo.25700801). The DOI above always leads to the latest version; to cite one exact version, use the DOI shown on its Zenodo page.
 
 A paper describing the method behind ADELA is in preparation. When it is published, please cite it as well; its reference will be added here.
 

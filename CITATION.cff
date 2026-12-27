@@ -17,9 +17,8 @@ date-released: 2026-12-27
 license: PolyForm-Noncommercial-1.0.0
 repository-code: "https://github.com/MAHanafy/ADELA"
 url: "https://github.com/MAHanafy/ADELA"
-# The Zenodo concept DOI (it always points to the latest version) goes here
-# after the first release is archived on Zenodo:
-# doi: 10.5281/zenodo.XXXXXXX
+# Zenodo concept DOI: it always points to the latest version.
+doi: 10.5281/zenodo.25700801
 abstract: >-
   A Windows desktop application that helps a research team label adult speech
   in LENA recordings: it prepares excerpts, imports adult segments from ITS
